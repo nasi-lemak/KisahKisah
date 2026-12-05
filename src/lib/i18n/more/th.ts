@@ -360,4 +360,9 @@ export const th: Record<MoreKey, string> = {
   "offline.title": "คุณออฟไลน์อยู่",
   "offline.body": "ตอนนี้ไม่มีการเชื่อมต่อ ไดอารี่และรีวิวของคุณยังปลอดภัย เชื่อมต่อใหม่แล้วไปต่อได้เลย",
   "offline.retry": "ลองอีกครั้ง",
+  "films.all": "ภาพยนตร์และซีรีส์",
+  "films.films": "ภาพยนตร์",
+  "films.series": "ซีรีส์",
+  "films.from": "{noun}จาก {place}",
+  "films.results": "ผลการค้นหา “{q}”",
 };

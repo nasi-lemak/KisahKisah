@@ -360,4 +360,9 @@ export const tl: Record<MoreKey, string> = {
   "offline.title": "Offline ka",
   "offline.body": "Walang koneksyon ngayon. Ligtas ang diary at mga review mo; kumonekta ulit at ituloy lang.",
   "offline.retry": "Subukan ulit",
+  "films.all": "Pelikula at serye",
+  "films.films": "Pelikula",
+  "films.series": "Serye",
+  "films.from": "{noun} mula sa {place}",
+  "films.results": "Mga resulta para sa “{q}”",
 };

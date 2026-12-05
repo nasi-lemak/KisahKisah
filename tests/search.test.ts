@@ -67,3 +67,21 @@ test("search: helpers and did-you-mean", () => {
   assert.equal(suggest("the wailling", films)[0].title, "The Wailing");
   assert.deepEqual(suggest("zz", films), [], "too short to guess");
 });
+
+import { absolute, snippet, titleSchema } from "../src/lib/seo-core.ts";
+
+test("seo: snippets, urls, structured data", () => {
+  assert.equal(absolute("https://kisah.example/", "/film/x"), "https://kisah.example/film/x");
+  assert.equal(snippet("Short."), "Short.");
+  const long = "A twelve-year-old's body begins to change in ways her rural school cannot contain, and the forest has noticed, and so have the teachers, and the town.";
+  const s = snippet(long, 80);
+  assert.ok(s.length <= 80 && s.endsWith("…") && !s.includes("  "), s);
+  const m = titleSchema({ kind: "film", title: "Tiger Stripes", original_title: null, year: 2023, director: "Amanda Nell Eu", genres: "Horror,Drama", country: "MY", synopsis: "x", runtime: 95, avg_rating: 4.25, rated: 12, url: "https://k/film/t" });
+  assert.equal(m["@type"], "Movie");
+  assert.equal(m.duration, "PT95M");
+  assert.deepEqual(m.aggregateRating, { "@type": "AggregateRating", ratingValue: 4.3, bestRating: 5, worstRating: 0.5, ratingCount: 12 });
+  const tv = titleSchema({ kind: "series", title: "Squid Game", original_title: "오징어 게임", year: 2021, director: "Hwang Dong-hyuk", genres: "Drama", country: "KR", synopsis: "y", url: "u" });
+  assert.equal(tv["@type"], "TVSeries");
+  assert.equal(tv.alternateName, "오징어 게임");
+  assert.ok(!("aggregateRating" in tv), "no ratings, no aggregate");
+});

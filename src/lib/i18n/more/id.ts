@@ -360,4 +360,9 @@ export const id: Record<MoreKey, string> = {
   "offline.title": "Kamu sedang offline",
   "offline.body": "Tidak ada koneksi saat ini. Catatan dan ulasanmu aman; sambungkan lagi dan lanjutkan.",
   "offline.retry": "Coba lagi",
+  "films.all": "Film & serial",
+  "films.films": "Film",
+  "films.series": "Serial",
+  "films.from": "{noun} dari {place}",
+  "films.results": "Hasil untuk “{q}”",
 };

@@ -360,4 +360,9 @@ export const ms: Record<MoreKey, string> = {
   "offline.title": "Anda di luar talian",
   "offline.body": "Tiada sambungan buat masa ini. Diari dan ulasan anda selamat; sambung semula dan teruskan.",
   "offline.retry": "Cuba lagi",
+  "films.all": "Filem & siri",
+  "films.films": "Filem",
+  "films.series": "Siri",
+  "films.from": "{noun} dari {place}",
+  "films.results": "Hasil carian untuk “{q}”",
 };

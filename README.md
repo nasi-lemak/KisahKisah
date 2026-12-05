@@ -83,6 +83,13 @@ Film search (`/films?q=`) uses SQLite full-text search (FTS5), kept in sync by t
 - No results? "Did you mean…" suggests close titles by trigram similarity, which catches typos ("parasyte", "squidgame").
 - Tested with an in-memory database in `tests/search.test.ts`.
 
+## Search engines
+
+- `robots.txt` (`src/app/robots.ts`) lets crawlers into public pages and keeps them out of accounts, staff tools, billing and one-time links.
+- `sitemap.xml` (`src/app/sitemap.ts`) lists every public film and series, review, catalogue, event and profile. Hidden content, suspended and deleted members, and country-targeted campaigns are left out. Both use `NEXT_PUBLIC_SITE_URL` (or the request's host) at request time.
+- Structured data (JSON-LD) on film and series pages (`Movie`/`TVSeries` with original title, people, genres, runtime and the KisahKisah rating), reviews (`Review` with rating and author), and public catalogues (`ItemList`). Text is escaped so user content can't break out of the script tag.
+- Canonical URLs and descriptions on films, reviews and catalogues. A spoiler review's text never appears in descriptions, link previews or structured data.
+
 ## Install as an app
 
 KisahKisah is installable (a PWA): `src/app/manifest.ts` (standalone, theme colour, maskable icon, shortcuts to Log a film, Events and Kedai), `src/app/icon.svg` and `apple-icon.png`, icons in `public/icons`. The footer shows **📲 Install the app** where the browser offers installation, and an "Add to Home Screen" hint on iPhone.

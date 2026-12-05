@@ -13,6 +13,9 @@ import { GamePanel, SpoilerText } from "@/components/games";
 import { CommentForm, SignInPrompt } from "@/components/forms";
 import { deleteReview } from "@/app/actions";
 import { ReportButton } from "@/components/ReportButton";
+import { JsonLd } from "@/components/JsonLd";
+import { absolute, snippet } from "@/lib/seo-core";
+import { siteUrl } from "@/lib/site";
 import { blockedBetween } from "@/lib/moderation";
 import { one } from "@/lib/db";
 
@@ -20,7 +23,11 @@ type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const r = reviewById(Number((await params).id));
-  return { title: r ? `${r.display_name} on ${r.film_title}` : "Review" };
+  if (!r || r.hidden_at) return { title: "Review", robots: { index: false } };
+  const stars = r.rating ? `${"★".repeat(Math.floor(r.rating))}${r.rating % 1 ? "½" : ""} ` : "";
+  // Never put a spoiler review's text in search results or link previews.
+  const description = r.spoiler ? `${stars}${r.display_name}'s review of ${r.film_title} (contains spoilers).` : `${stars}${snippet(r.body)}`;
+  return { title: `${r.display_name} on ${r.film_title}`, description, alternates: { canonical: `/review/${r.id}` }, openGraph: { title: `${r.display_name} on ${r.film_title} (${r.film_year})`, description, type: "article" } };
 }
 
 export default async function ReviewPage({ params }: { params: Params }) {
@@ -33,6 +40,7 @@ export default async function ReviewPage({ params }: { params: Params }) {
   // Hidden or from a suspended author: only the author and staff can still open it.
   if ((r.hidden_at || author?.suspended_at || author?.deleted_at) && user?.id !== r.user_id && !staffViewer) notFound();
   const blocked = user && user.id !== r.user_id ? blockedBetween(user.id, r.user_id) : false;
+  const base = await siteUrl();
 
   const game = publicGame(r);
   const played = user ? gamePlay(user.id, r.id) ?? null : null;
@@ -46,6 +54,17 @@ export default async function ReviewPage({ params }: { params: Params }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
+      {!r.hidden_at && (
+        <JsonLd data={{
+          "@type": "Review",
+          url: absolute(base, `/review/${r.id}`),
+          datePublished: r.created_at.slice(0, 10),
+          author: { "@type": "Person", name: r.display_name, url: absolute(base, `/u/${r.username}`) },
+          itemReviewed: { "@type": r.film_kind === "series" ? "TVSeries" : "Movie", name: r.film_title, url: absolute(base, `/film/${r.film_slug}`), datePublished: String(r.film_year) },
+          ...(r.rating ? { reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 0.5 } } : {}),
+          ...(r.spoiler ? {} : { reviewBody: r.body.slice(0, 5000) }),
+        }} />
+      )}
       {r.hidden_at && (
         <p className="rounded-xl border border-chili/40 bg-chili/10 p-3 text-sm">🛡️ This review is hidden from everyone else: {r.hidden_reason ?? "removed by moderators"}.</p>
       )}

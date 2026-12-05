@@ -78,6 +78,7 @@ Test a restore before launch. Uploaded artwork on S3/R2 is already off the serve
 - [ ] Order-form terms (`DEFAULT_TERMS`) reviewed by counsel; `BILLING_*` filled in
 - [ ] Someone on staff checks **Admin → Reports** daily; community guidelines page and a support address published
 - [ ] Privacy policy covers data export and deletion (Settings → Your data)
+- [ ] `NEXT_PUBLIC_SITE_URL` set; sitemap submitted in Google Search Console (`https://your.site/sitemap.xml`)
 - [ ] Translations reviewed by native speakers (`src/lib/i18n/messages.ts`)
 
 ## 7. When to move to Postgres

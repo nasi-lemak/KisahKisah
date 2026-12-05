@@ -16,7 +16,10 @@ import { FranchisePanel } from "@/components/FranchisePanel";
 import { franchisesFor, positionIn } from "@/lib/franchises";
 import { bonusesFor } from "@/lib/events";
 import { audience } from "@/lib/geo";
-import { formatRuntime } from "@/lib/tmdb-core";
+import { formatRuntime, posterUrl } from "@/lib/tmdb-core";
+import { JsonLd } from "@/components/JsonLd";
+import { absolute, snippet, titleSchema } from "@/lib/seo-core";
+import { siteUrl } from "@/lib/site";
 import { getI18n } from "@/lib/i18n/server";
 import { NotifyButton } from "@/components/NotifyButton";
 import { reminderState } from "@/lib/reminders";
@@ -27,7 +30,14 @@ type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const f = filmBySlug((await params).slug);
-  return { title: f ? `${f.title} (${f.year})` : "Film not found" };
+  if (!f) return { title: "Film not found" };
+  const poster = posterUrl(f.poster_path, "w780");
+  return {
+    title: `${f.title} (${f.year})`,
+    description: snippet(`${f.kind === "series" ? "Series" : "Film"} by ${f.director}. ${f.synopsis}`),
+    alternates: { canonical: `/film/${f.slug}` },
+    openGraph: { title: `${f.title} (${f.year})`, description: snippet(f.synopsis), type: f.kind === "series" ? "video.tv_show" : "video.movie", ...(poster ? { images: [poster] } : {}) },
+  };
 }
 
 export default async function FilmPage({ params, searchParams }: { params: Params; searchParams: Promise<{ logged?: string }> }) {
@@ -59,6 +69,7 @@ export default async function FilmPage({ params, searchParams }: { params: Param
 
   return (
     <div className="space-y-10">
+      <JsonLd data={titleSchema({ ...film, url: absolute(await siteUrl(), `/film/${film.slug}`), poster: posterUrl(film.poster_path, "w780"), rated: hist.reduce((a, n) => a + n, 0) })} />
       <div className="grid gap-8 md:grid-cols-[240px_1fr_260px]">
         <div className="mx-auto w-48 md:w-full">
           <Poster film={film} size="lg" link={false} />

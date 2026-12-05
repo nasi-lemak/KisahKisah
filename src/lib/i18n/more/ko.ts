@@ -360,4 +360,9 @@ export const ko: Record<MoreKey, string> = {
   "offline.title": "오프라인 상태예요",
   "offline.body": "지금은 연결이 없어요. 다이어리와 리뷰는 안전해요. 다시 연결하면 이어서 할 수 있어요.",
   "offline.retry": "다시 시도",
+  "films.all": "영화 & 시리즈",
+  "films.films": "영화",
+  "films.series": "시리즈",
+  "films.from": "{place}의 {noun}",
+  "films.results": "“{q}” 검색 결과",
 };

@@ -359,6 +359,11 @@ export const en = {
   "offline.title": "You're offline",
   "offline.body": "No connection right now. Your diary and reviews are safe; reconnect and pick up where you left off.",
   "offline.retry": "Try again",
+  "films.all": "Films & series",
+  "films.films": "Films",
+  "films.series": "Series",
+  "films.from": "{noun} from {place}",
+  "films.results": "Results for “{q}”",
 };
 
 export type MoreKey = keyof typeof en;

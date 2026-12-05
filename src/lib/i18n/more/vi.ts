@@ -360,4 +360,9 @@ export const vi: Record<MoreKey, string> = {
   "offline.title": "Bạn đang ngoại tuyến",
   "offline.body": "Hiện không có kết nối. Nhật ký và review của bạn vẫn an toàn; kết nối lại để tiếp tục.",
   "offline.retry": "Thử lại",
+  "films.all": "Phim & phim bộ",
+  "films.films": "Phim lẻ",
+  "films.series": "Phim bộ",
+  "films.from": "{noun} từ {place}",
+  "films.results": "Kết quả cho “{q}”",
 };

@@ -28,8 +28,8 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
   const suggestions = filter.q && films.length === 0 ? searchSuggestions(filter.q) : [];
   const { t } = await getI18n();
   const c = country(filter.country);
-  const noun = filter.kind === "series" ? "Series" : filter.kind === "film" ? "Films" : "Films & series";
-  const heading = c ? `${c.flag} ${noun} from ${c.name}` : filter.region ? `${REGIONS[filter.region].icon} ${noun} from ${REGIONS[filter.region].name}` : filter.q ? `Results for “${filter.q}”` : noun;
+  const noun = filter.kind === "series" ? t("films.series") : filter.kind === "film" ? t("films.films") : t("films.all");
+  const heading = c ? `${c.flag} ${t("films.from", { noun, place: c.name })}` : filter.region ? `${REGIONS[filter.region].icon} ${t("films.from", { noun, place: REGIONS[filter.region].name })}` : filter.q ? t("films.results", { q: filter.q }) : noun;
 
   const more = filter.q && tmdbConfigured() ? await searchTmdb(filter.q).catch(() => []) : [];
   const viewer = more.length ? await currentUser() : null;
