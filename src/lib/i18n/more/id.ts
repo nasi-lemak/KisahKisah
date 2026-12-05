@@ -354,4 +354,5 @@ export const id: Record<MoreKey, string> = {
   "report.unblocked": "Blokir {name} dibuka",
   "report.unblock": "Buka blokir",
   "report.block": "🚫 Blokir",
+  "search.didYouMean": "Maksudmu",
 };

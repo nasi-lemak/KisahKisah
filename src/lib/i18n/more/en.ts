@@ -353,6 +353,7 @@ export const en = {
   "report.unblocked": "Unblocked {name}",
   "report.unblock": "Unblock",
   "report.block": "🚫 Block",
+  "search.didYouMean": "Did you mean",
 };
 
 export type MoreKey = keyof typeof en;

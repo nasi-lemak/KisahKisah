@@ -303,7 +303,7 @@ export function LinkCinemaForm({ chains }: { chains: Chain[] }) {
   return (
     <form onSubmit={action} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
-        <select name="chain" className="input" required defaultValue="">
+        <select name="chain" aria-label="Cinema chain" className="input" required defaultValue="">
           <option value="" disabled>Choose cinema…</option>
           {chains.map((c) => (
             <option key={c.id} value={c.id}>{c.flag} {c.name}</option>
@@ -339,12 +339,12 @@ export function DemoBoxOffice({ chains, films }: { chains: Chain[]; films: { id:
   return (
     <div className="space-y-4">
       <form onSubmit={action} className="grid gap-3 sm:grid-cols-[1fr_1.4fr_0.8fr_auto]">
-        <select name="chain" className="input" value={chain} onChange={(e) => setChain(e.target.value)}>
+        <select name="chain" aria-label="Cinema" className="input" value={chain} onChange={(e) => setChain(e.target.value)}>
           {chains.map((c) => (
             <option key={c.id} value={c.id}>{c.flag} {c.name}</option>
           ))}
         </select>
-        <select name="film_id" className="input" defaultValue="">
+        <select name="film_id" aria-label="Film" className="input" defaultValue="">
           <option value="">(no specific film)</option>
           {films.map((f) => (
             <option key={f.id} value={f.id}>{f.flag} {f.title}</option>

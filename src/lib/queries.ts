@@ -1,5 +1,6 @@
 import "server-only";
-import { all, one } from "./db";
+import { searchFilmIds, suggest } from "./search-core";
+import { all, db, one } from "./db";
 import { COUNTRIES, type RegionId } from "./regions";
 import { canViewList } from "./visibility";
 
@@ -22,10 +23,12 @@ export type FilmFilter = { q?: string; country?: string; region?: RegionId; genr
 export function listFilms(f: FilmFilter = {}): FilmWithStats[] {
   const where: string[] = [];
   const params: string[] = [];
+  // Search: ids ranked by relevance (title, original title, director, cast; any script, accents ignored).
+  let ranked: number[] | null = null;
   if (f.q) {
-    where.push("(f.title LIKE ? OR f.original_title LIKE ? OR f.director LIKE ?)");
-    const like = `%${f.q}%`;
-    params.push(like, like, like);
+    ranked = searchFilmIds(db(), f.q);
+    if (!ranked.length) return [];
+    where.push(`f.id IN (${ranked.join(",")})`);
   }
   if (f.country) {
     where.push("f.country = ?");
@@ -50,10 +53,21 @@ export function listFilms(f: FilmFilter = {}): FilmWithStats[] {
     oldest: "f.year ASC",
     title: "f.title COLLATE NOCASE",
   }[f.sort ?? "popular"];
-  return all<FilmWithStats>(
+  const rows = all<FilmWithStats>(
     `SELECT f.*, ${FILM_STATS} FROM films f ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order}, f.title`,
     ...params,
   );
+  // A search with no explicit sort shows the best matches first.
+  if (ranked && !f.sort) {
+    const pos = new Map(ranked.map((id, i) => [id, i]));
+    rows.sort((a, b) => pos.get(a.id)! - pos.get(b.id)!);
+  }
+  return rows;
+}
+
+/** "Did you mean …?" when a search finds nothing (typos, near spellings, any script). */
+export function searchSuggestions(q: string): { slug: string; title: string; year: number; original_title: string | null }[] {
+  return suggest(q, all<{ slug: string; title: string; year: number; original_title: string | null }>("SELECT slug, title, year, original_title FROM films"));
 }
 
 export function filmBySlug(slug: string): FilmWithStats | undefined {

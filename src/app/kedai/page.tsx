@@ -162,7 +162,7 @@ export default async function KedaiPage() {
       </section>
 
       {/* Category nav */}
-      <nav className="glass sticky top-[72px] z-30 flex gap-1 overflow-x-auto p-1.5">
+      <nav aria-label="Shop sections" className="glass sticky top-[72px] z-30 flex gap-1 overflow-x-auto p-1.5">
         {SECTIONS.map((s) => (
           <a key={s.type} href={`#${s.type}`} className="shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold text-muted hover:bg-raised hover:text-text">
             {s.icon} {s.title}
@@ -209,8 +209,8 @@ export default async function KedaiPage() {
           {vaulted.map((item) => {
             const next = nextOfferFor(item.id);
             return (
-              <div key={item.id} className={`glass flex flex-col items-center gap-1.5 p-3 text-center ${owned.has(item.id) ? "" : "opacity-75"}`}>
-                <div className="flex h-16 w-full items-center justify-center">
+              <div key={item.id} className="glass flex flex-col items-center gap-1.5 p-3 text-center">
+                <div className={`flex h-16 w-full items-center justify-center ${owned.has(item.id) ? "" : "opacity-75 grayscale-[30%]"}`}>
                   <ItemPreview item={item} avatar={avatar} displayName={name} compact />
                 </div>
                 <div className="text-xs font-semibold">{item.name}</div>

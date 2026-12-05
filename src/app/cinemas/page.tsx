@@ -116,7 +116,7 @@ export default async function CinemasPage() {
           POST purchases for linked members. Requests are signed with HMAC-SHA256 over <code>&lt;timestamp&gt;.&lt;body&gt;</code>, rejected if older than 5 minutes, and
           idempotent per <code>ticketRef</code>.
         </p>
-        <pre className="mt-3 overflow-x-auto rounded-lg bg-ink p-4 text-xs leading-relaxed text-muted">{`POST /api/cinema/webhook
+        <pre tabIndex={0} aria-label="Example webhook request" className="mt-3 overflow-x-auto rounded-lg bg-ink p-4 text-xs leading-relaxed text-muted">{`POST /api/cinema/webhook
 X-Kisah-Timestamp: 1767225600
 X-Kisah-Signature: sha256=<hex hmac>
 Content-Type: application/json

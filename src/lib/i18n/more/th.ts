@@ -354,4 +354,5 @@ export const th: Record<MoreKey, string> = {
   "report.unblocked": "เลิกบล็อก {name} แล้ว",
   "report.unblock": "เลิกบล็อก",
   "report.block": "🚫 บล็อก",
+  "search.didYouMean": "หมายถึง",
 };

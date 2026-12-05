@@ -354,4 +354,5 @@ export const vi: Record<MoreKey, string> = {
   "report.unblocked": "Đã bỏ chặn {name}",
   "report.unblock": "Bỏ chặn",
   "report.block": "🚫 Chặn",
+  "search.didYouMean": "Có phải bạn muốn tìm",
 };

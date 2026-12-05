@@ -74,6 +74,19 @@ Copy `.env.example` to `.env.local`:
 | `ANALYTICS_SALT` | Salt for the daily-rotating hash that counts unique viewers. Defaults to one derived from `CINEMA_WEBHOOK_SECRET`. |
 | `DISABLE_DEMO_CINEMA=1` | Hides the demo box office, which lets any signed-in user mint test tickets. Set this anywhere real points matter. |
 
+## Search
+
+Film search (`/films?q=`) uses SQLite full-text search (FTS5), kept in sync by triggers and rebuilt on boot:
+- Matches title, original title, director and cast (cast comes from TMDB), ranked so title matches come first.
+- Accents don't matter ("amelie" finds *Amélie*); any script works (기생충, หลานม่า, 파묘); the last word matches as a prefix.
+- A trigram index finds substrings, which matters for Thai and CJK titles that have no spaces between words.
+- No results? "Did you mean…" suggests close titles by trigram similarity, which catches typos ("parasyte", "squidgame").
+- Tested with an in-memory database in `tests/search.test.ts`.
+
+## Accessibility
+
+An automated axe-core audit of 20 key pages, on desktop and a phone viewport, reports zero violations (WCAG 2.1 A/AA and best practices). Every page has a single `h1`, labelled landmarks, labelled form controls, and sufficient contrast. Keyboard focus shows a clear ring on every control, a "Skip to content" link appears on the first Tab, and animations respect `prefers-reduced-motion`.
+
 ## Languages
 
 The interface comes in English, Bahasa Melayu, Bahasa Indonesia, ไทย, Tiếng Việt, Filipino and 한국어. The language is chosen from, in order: the picker in the footer or Settings (a cookie), the member's saved choice (it follows them to new devices), then the browser's `Accept-Language`. `<html lang>` follows it too.

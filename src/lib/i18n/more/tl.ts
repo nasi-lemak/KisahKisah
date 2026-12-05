@@ -354,4 +354,5 @@ export const tl: Record<MoreKey, string> = {
   "report.unblocked": "Na-unblock si {name}",
   "report.unblock": "I-unblock",
   "report.block": "🚫 I-block",
+  "search.didYouMean": "Ito ba ang hinahanap mo:",
 };

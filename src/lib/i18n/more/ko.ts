@@ -354,4 +354,5 @@ export const ko: Record<MoreKey, string> = {
   "report.unblocked": "{name}님의 차단을 해제했어요",
   "report.unblock": "차단 해제",
   "report.block": "🚫 차단",
+  "search.didYouMean": "혹시 이걸 찾으셨나요?",
 };

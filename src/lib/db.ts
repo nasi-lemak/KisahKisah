@@ -7,6 +7,7 @@ import { syncCustomItems } from "./custom-items";
 import { CATALOG } from "./catalog";
 import { STARTER_ITEMS } from "./shop";
 import { seed } from "./seed";
+import { REBUILD_SEARCH, SEARCH_SCHEMA } from "./search-core";
 import { checkAchievements } from "./rewards";
 
 type Row = Record<string, unknown>;
@@ -38,6 +39,9 @@ export function db(): DatabaseSync {
   try {
     migrate(d);
     syncCatalog(d);
+    // Full-text search over the catalogue; rebuilt on boot, kept in sync by triggers.
+    d.exec(SEARCH_SCHEMA);
+    d.exec(REBUILD_SEARCH);
     const { n } = d.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
     if (n === 0) {
       seed(d);

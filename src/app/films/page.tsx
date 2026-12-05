@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listFilms, type FilmFilter } from "@/lib/queries";
+import { listFilms, searchSuggestions, type FilmFilter } from "@/lib/queries";
+import { getI18n } from "@/lib/i18n/server";
 import { COUNTRIES, REGIONS, country, type RegionId } from "@/lib/regions";
 import { GENRES } from "@/lib/catalog";
 import { Poster, Stars, Empty } from "@/components/ui";
@@ -24,6 +25,8 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
     sort: (["popular", "rating", "newest", "oldest", "title"] as const).find((s) => s === sp.sort) ?? "popular",
   };
   const films = listFilms(filter);
+  const suggestions = filter.q && films.length === 0 ? searchSuggestions(filter.q) : [];
+  const { t } = await getI18n();
   const c = country(filter.country);
   const noun = filter.kind === "series" ? "Series" : filter.kind === "film" ? "Films" : "Films & series";
   const heading = c ? `${c.flag} ${noun} from ${c.name}` : filter.region ? `${REGIONS[filter.region].icon} ${noun} from ${REGIONS[filter.region].name}` : filter.q ? `Results for “${filter.q}”` : noun;
@@ -114,7 +117,16 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
 
       {films.length === 0 ? (
         <Empty>
-          No films match. <Link href="/films" className="text-saffron">Clear filters</Link>
+          {suggestions.length > 0 ? (
+            <span>
+              {t("search.didYouMean")}{" "}
+              {suggestions.map((x, i) => (
+                <span key={x.slug}>{i > 0 && " · "}<Link href={`/film/${x.slug}`} className="font-semibold text-saffron">{x.title}{x.original_title && x.original_title !== x.title ? ` (${x.original_title})` : ""} {x.year}</Link></span>
+              ))}
+            </span>
+          ) : (
+            <>No films match. <Link href="/films" className="text-saffron">Clear filters</Link></>
+          )}
         </Empty>
       ) : (
         <div className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">

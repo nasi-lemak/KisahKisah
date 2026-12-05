@@ -94,7 +94,7 @@ export default async function Home() {
         <h2 className="section-title">{t("home.around")}</h2>
         <div className="flex flex-wrap gap-2">
           {COUNTRIES.filter((c) => counts[c.code]).map((c) => (
-            <Link key={c.code} href={`/films?country=${c.code}`} className={`chip hover:border-saffron ${c.region === "sea" ? "" : "opacity-80"}`}>
+            <Link key={c.code} href={`/films?country=${c.code}`} className={`chip hover:border-saffron ${c.region === "sea" ? "" : "border-dashed"}`}>
               <span className="text-lg">{c.flag}</span> {c.name}
               <span className="text-muted">{counts[c.code]}</span>
             </Link>

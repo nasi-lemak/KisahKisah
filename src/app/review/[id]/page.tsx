@@ -60,9 +60,9 @@ export default async function ReviewPage({ params }: { params: Params }) {
               <UserChip u={r} size={36} />
               {title && <span className="text-sm italic text-lotus">{title}</span>}
             </div>
-            <Link href={`/film/${r.film_slug}`} className="mt-3 block font-display text-3xl font-bold hover:text-saffron">
+            <h1 className="mt-3"><Link href={`/film/${r.film_slug}`} className="block font-display text-3xl font-bold hover:text-saffron">
               {r.film_title} <span className="font-sans text-lg font-normal text-muted">{r.film_year}</span>
-            </Link>
+            </Link></h1>
             <div className="mt-1 flex items-center gap-3 text-sm">
               {hideRating ? <span className="chip border-saffron/50 text-saffron">★ rating hidden: play Teka Bintang below!</span> : <Stars rating={r.rating} className="text-lg" />}
               <span className="text-muted">{timeAgo(r.created_at)}</span>

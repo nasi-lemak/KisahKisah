@@ -141,7 +141,7 @@ export async function ListView({ list, viewer, viaToken }: { list: ListSummary; 
                 <th className="hidden py-2 md:table-cell">{t("lists.view.colDirector")}</th>
                 <th className="py-2">★</th>
                 {list.collaborative ? <th className="hidden py-2 lg:table-cell">{t("lists.view.colAddedBy")}</th> : null}
-                <th className="w-24 py-2" />
+                <th className="w-24 py-2"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>

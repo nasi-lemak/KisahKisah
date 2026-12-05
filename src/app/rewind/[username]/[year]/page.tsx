@@ -30,6 +30,7 @@ export default async function RewindPage({ params }: { params: Params }) {
 
   return (
     <div className="space-y-6">
+      <h1 className="sr-only">Kisah Rewind {year}</h1>
       <div className="flex flex-wrap items-center justify-center gap-2">
         {years.map((yr) => (
           <Link key={yr} href={`/rewind/${u.username}/${yr}`} className={`chip ${yr === year ? "border-saffron text-saffron" : ""}`}>{yr}</Link>

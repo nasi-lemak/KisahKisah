@@ -53,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen" data-theme={theme} style={themeStyle(user?.theme_item)}>
         <I18nProvider locale={locale} messages={MESSAGES[locale]}>
         <ItemRegistry items={custom} />
+        <a href="#main" className="skip-link">Skip to content</a>
         <div className="batik-strip" />
         <header className="sticky top-0 z-40 border-b print:hidden border-line bg-ink/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
@@ -62,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 Kisah<span className="text-saffron">Kisah</span>
               </span>
             </Link>
-            <nav className="hidden items-center gap-1 md:flex">
+            <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
               {NAV.map((n) => (
                 <Link key={n.href} href={n.href} className="rounded-md px-3 py-1.5 text-sm font-medium text-muted hover:bg-raised hover:text-text">
                   {t(n.key)}
@@ -116,7 +117,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             )}
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden">
+          <nav aria-label="Main (compact)" className="flex gap-1 overflow-x-auto px-3 pb-2 md:hidden">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} className="shrink-0 rounded-md bg-raised px-3 py-1 text-sm text-muted">
                 {t(n.key)}
@@ -124,9 +125,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             ))}
           </nav>
         </header>
-        <div className="print:hidden"><EventBanner events={live} /></div>
+        <aside aria-label="Live events" className="print:hidden"><EventBanner events={live} /></aside>
 
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 focus:outline-none">{children}</main>
 
         <footer className="mt-16 border-t border-line print:hidden">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-muted sm:grid-cols-3">

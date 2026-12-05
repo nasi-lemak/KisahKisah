@@ -53,7 +53,7 @@ export default async function ProfileLayout({ children, params }: { children: Re
         <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/75 to-ink" />
       </div>
 
-      <ProfileCard p={card} t={t} locale={locale}>
+      <ProfileCard heading p={card} t={t} locale={locale}>
         <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-6">
           {stats.map(([label, value, href]) => {
             const inner = (
@@ -87,7 +87,7 @@ export default async function ProfileLayout({ children, params }: { children: Re
         {standing.suspended_at && <p className="mt-3 rounded-md border border-chili/40 bg-chili/10 px-3 py-2 text-sm">{viewer?.id === u.id ? t("profile.suspendedSelf") : t("profile.suspended")}</p>}
       </ProfileCard>
 
-      <nav className="glass flex gap-1 overflow-x-auto px-2">
+      <nav aria-label="Profile sections" className="glass flex gap-1 overflow-x-auto px-2">
         {tabs.map(([path, label]) => (
           <Link key={path} href={`/u/${u.username}${path}`} className="shrink-0 px-3 py-2.5 text-sm font-semibold text-muted hover:text-text">
             {label}

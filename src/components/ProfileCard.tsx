@@ -13,7 +13,7 @@ const english: T = (key, vars) => format(en[key], vars);
  * Discord-Nitro-style profile card. Pure & client-safe: used for profiles, previews and hover cards.
  * Callers pass `t` (from getI18n or useT) and `locale` for the viewer's language; English otherwise.
  */
-export function ProfileCard({ p, variant = "full", children, t = english, locale = "en" }: { p: CardData; variant?: "full" | "mini"; children?: React.ReactNode; t?: T; locale?: Locale }) {
+export function ProfileCard({ p, variant = "full", children, t = english, locale = "en", heading = false }: { heading?: boolean; p: CardData; variant?: "full" | "mini"; children?: React.ReactNode; t?: T; locale?: Locale }) {
   const banner = p.banner_item ? ITEM_BY_ID[p.banner_item]?.value ?? "" : "";
   const title = p.title_item ? ITEM_BY_ID[p.title_item]?.value : null;
   const c = country(p.home_country);
@@ -59,7 +59,11 @@ export function ProfileCard({ p, variant = "full", children, t = english, locale
           </div>
 
           <div className={mini ? "mt-2" : "mt-3"}>
-            <StyledName name={p.display_name} style={p.namestyle_item} className={`font-display font-extrabold leading-tight ${mini ? "text-xl" : "text-3xl sm:text-4xl"}`} />
+            {heading ? (
+              <h1><StyledName name={p.display_name} style={p.namestyle_item} className={`font-display font-extrabold leading-tight ${mini ? "text-xl" : "text-3xl sm:text-4xl"}`} /></h1>
+            ) : (
+              <StyledName name={p.display_name} style={p.namestyle_item} className={`font-display font-extrabold leading-tight ${mini ? "text-xl" : "text-3xl sm:text-4xl"}`} />
+            )}
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
               <span>@{p.username}</span>
               {c && <span>· {c.flag} {c.name}</span>}

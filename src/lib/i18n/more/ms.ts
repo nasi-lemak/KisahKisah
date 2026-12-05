@@ -354,4 +354,5 @@ export const ms: Record<MoreKey, string> = {
   "report.unblocked": "Sekatan {name} ditarik balik",
   "report.unblock": "Nyahsekat",
   "report.block": "🚫 Sekat",
+  "search.didYouMean": "Adakah maksud anda",
 };
