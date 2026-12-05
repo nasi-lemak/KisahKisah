@@ -83,6 +83,21 @@ Film search (`/films?q=`) uses SQLite full-text search (FTS5), kept in sync by t
 - No results? "Did you mean…" suggests close titles by trigram similarity, which catches typos ("parasyte", "squidgame").
 - Tested with an in-memory database in `tests/search.test.ts`.
 
+## Recommendations & onboarding
+
+- **More like this** (film pages) blends two signals. "Fans also loved" counts members who rated both titles well (3.5★+ or liked), normalised by both titles' popularity so blockbusters don't top every list. Content similarity covers shared director, genres, country, era and format. Titles with few ratings lean on content; well-rated ones lean on fans. Each pick shows why ("Also by Joko Anwar", "More Horror", "Fans also loved it").
+- **For you** (home) adds up the neighbours of everything the member loved (favourites, high ratings and onboarding picks), skips anything already logged or on the watchlist, and labels each pick "Because you liked …". New members with only genre picks get popular titles in those genres.
+- Results are cached for 15 minutes per title and per member. At 50,000 titles and 300,000 logs, film pages stay under 100 ms. The scoring is pure and unit-tested (`src/lib/recommend-core.ts`).
+- **Onboarding** (`/welcome`, right after sign-up): pick genres, pick films you love (taste seeds that inform recommendations without adding fake diary entries), and follow people who loved the same films. Every step can be skipped, and it isn't shown again (`/welcome?again=1` reopens it).
+
+## Anti-spam
+
+Staff are exempt from all of these:
+- **Posting limits per member per hour:** 20 reviews, 40 comments, 10 new catalogues.
+- **New accounts can't post links** (in reviews, cross-post links, comments or catalogues) until they confirm their email or are a day old.
+- **The same comment posted a third time within an hour is refused.** Case, spacing and punctuation don't make it count as new.
+- Together with reports and auto-hiding (Safety & moderation), this covers the usual drive-by spam without bothering regular members.
+
 ## Search engines
 
 - `robots.txt` (`src/app/robots.ts`) lets crawlers into public pages and keeps them out of accounts, staff tools, billing and one-time links.
