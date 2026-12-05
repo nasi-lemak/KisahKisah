@@ -85,3 +85,25 @@ test("seo: snippets, urls, structured data", () => {
   assert.equal(tv.alternateName, "오징어 게임");
   assert.ok(!("aggregateRating" in tv), "no ratings, no aggregate");
 });
+
+import { FILM_STATS_SCHEMA, REBUILD_FILM_STATS } from "../src/lib/stats-schema.ts";
+
+test("film stats: rebuild + triggers match a full recount", () => {
+  const d = new DatabaseSync(":memory:");
+  d.exec("CREATE TABLE logs (id INTEGER PRIMARY KEY, film_id INTEGER, rating REAL); CREATE TABLE reviews (id INTEGER PRIMARY KEY, film_id INTEGER)");
+  const log = d.prepare("INSERT INTO logs (film_id, rating) VALUES (?, ?)");
+  log.run(1, 4); log.run(1, null); log.run(2, 3);
+  d.prepare("INSERT INTO reviews (film_id) VALUES (?)").run(1);
+  d.exec(FILM_STATS_SCHEMA);
+  d.exec(REBUILD_FILM_STATS);
+  log.run(1, 5); log.run(3, 2);                     // insert
+  d.prepare("UPDATE logs SET rating = 1 WHERE film_id = 2").run();   // re-rate
+  d.prepare("UPDATE logs SET film_id = 3 WHERE rating IS NULL").run(); // moved to another title
+  d.prepare("DELETE FROM logs WHERE rating = 5").run();              // delete
+  d.prepare("INSERT INTO reviews (film_id) VALUES (?)").run(3);
+  const stats = d.prepare("SELECT film_id, log_count, rating_sum, rating_n, review_count FROM film_stats WHERE log_count > 0 OR review_count > 0 ORDER BY film_id").all();
+  const truth = d.prepare(`SELECT f.film_id, COUNT(l.id) log_count, COALESCE(SUM(l.rating), 0) rating_sum, COUNT(l.rating) rating_n,
+    (SELECT COUNT(*) FROM reviews r WHERE r.film_id = f.film_id) review_count
+    FROM (SELECT film_id FROM logs UNION SELECT film_id FROM reviews) f LEFT JOIN logs l ON l.film_id = f.film_id GROUP BY f.film_id ORDER BY f.film_id`).all();
+  assert.deepEqual(stats, truth);
+});

@@ -72,6 +72,7 @@ export const vi: Record<PageKey, string> = {
   "log.hintPopcorn": "Người đọc chơi một trò arcade 20 giây ngay trên trang của bạn.",
   "log.giveRating": "Hãy chấm sao ở trên. Đó là thứ người đọc sẽ đoán!",
   "log.question": "Câu hỏi của bạn",
+  "log.emojiAnswer": "Câu đố của bạn nói về phim nào?",
   "log.option": "Lựa chọn {n}",
   "log.optionCorrect": "Lựa chọn {n} (đáp án đúng)",
   "log.publish": "Đăng review",

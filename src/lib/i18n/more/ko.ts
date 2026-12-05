@@ -365,4 +365,8 @@ export const ko: Record<MoreKey, string> = {
   "films.series": "시리즈",
   "films.from": "{place}의 {noun}",
   "films.results": "“{q}” 검색 결과",
+  "films.pages": "페이지",
+  "films.prev": "이전",
+  "films.next": "다음",
+  "films.count": "{total}개 중 {from}–{to}",
 };

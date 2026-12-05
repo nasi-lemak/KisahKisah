@@ -80,7 +80,7 @@ export default async function AdminCampaign({ params }: { params: Promise<{ id: 
         <h2 className="font-display text-lg font-bold">🎟️ Cinema ticket bonus</h2>
         <TicketBonusForm
           c={c}
-          films={all<{ slug: string; title: string; year: number }>("SELECT slug, title, year FROM films ORDER BY title")}
+         
           items={items.map((i) => ({ id: i.id, name: i.name }))}
         />
       </section>

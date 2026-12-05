@@ -2,12 +2,13 @@ import "server-only";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { SCHEMA, SCHEMA_NOTIFICATIONS, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12 } from "./schema";
+import { SCHEMA, SCHEMA_NOTIFICATIONS, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_INDEXES } from "./schema";
 import { syncCustomItems } from "./custom-items";
 import { CATALOG } from "./catalog";
 import { STARTER_ITEMS } from "./shop";
 import { seed } from "./seed";
 import { REBUILD_SEARCH, SEARCH_SCHEMA } from "./search-core";
+import { FILM_STATS_SCHEMA, REBUILD_FILM_STATS } from "./stats-schema";
 import { checkAchievements } from "./rewards";
 
 type Row = Record<string, unknown>;
@@ -42,6 +43,10 @@ export function db(): DatabaseSync {
     // Full-text search over the catalogue; rebuilt on boot, kept in sync by triggers.
     d.exec(SEARCH_SCHEMA);
     d.exec(REBUILD_SEARCH);
+    d.exec(SCHEMA_INDEXES);
+    d.exec(FILM_STATS_SCHEMA);
+    d.exec(REBUILD_FILM_STATS);
+    d.exec("PRAGMA optimize");
     const { n } = d.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
     if (n === 0) {
       seed(d);

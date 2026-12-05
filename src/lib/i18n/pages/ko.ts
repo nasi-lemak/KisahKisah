@@ -72,6 +72,7 @@ export const ko: Record<PageKey, string> = {
   "log.hintPopcorn": "읽는 사람이 내 페이지에서 20초 아케이드 게임을 즐겨요.",
   "log.giveRating": "위에서 별점을 매겨 주세요. 그게 바로 맞혀야 할 정답이에요!",
   "log.question": "문제",
+  "log.emojiAnswer": "퀴즈 정답은 어떤 영화인가요?",
   "log.option": "보기 {n}",
   "log.optionCorrect": "보기 {n} (정답)",
   "log.publish": "리뷰 게시",

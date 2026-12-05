@@ -655,3 +655,17 @@ CREATE TABLE IF NOT EXISTS moderation_log (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 `;
+
+/** Indexes found missing by the 50k-title load test (EXPLAIN QUERY PLAN showed full scans). */
+export const SCHEMA_INDEXES = `
+CREATE INDEX IF NOT EXISTS comments_review ON comments(review_id, created_at);
+CREATE INDEX IF NOT EXISTS reviews_recent ON reviews(created_at DESC);
+CREATE INDEX IF NOT EXISTS follows_followee ON follows(followee_id);
+CREATE INDEX IF NOT EXISTS list_items_film ON list_items(film_id);
+CREATE INDEX IF NOT EXISTS favorites_film ON favorites(film_id);
+CREATE INDEX IF NOT EXISTS watchlist_film ON watchlist(film_id);
+CREATE INDEX IF NOT EXISTS event_claims_event ON event_claims(event_id, occurrence);
+CREATE INDEX IF NOT EXISTS cinema_purchases_user ON cinema_purchases(user_id);
+CREATE INDEX IF NOT EXISTS points_ledger_recent ON points_ledger(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS logs_user_film ON logs(user_id, film_id);
+`;

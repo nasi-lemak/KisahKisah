@@ -1,5 +1,5 @@
 import "server-only";
-import { all } from "./db";
+import { all, one } from "./db";
 import type { Review } from "./queries";
 
 /**
@@ -41,10 +41,13 @@ function rng(seed: number) {
 }
 
 function emojiOptions(reviewId: number, filmId: number) {
-  const films = all<{ id: number; title: string; year: number }>("SELECT id, title, year FROM films ORDER BY id");
+  // Decoys from the 200 most-logged titles (recognisable), picked deterministically per review.
+  const pool = all<{ id: number; title: string; year: number }>(
+    "SELECT f.id, f.title, f.year FROM films f JOIN film_stats s ON s.film_id = f.id WHERE f.id != ? ORDER BY s.log_count DESC, f.id LIMIT 200", filmId,
+  );
   const rand = rng(reviewId * 9973 + filmId);
-  const others = films.filter((f) => f.id !== filmId).sort(() => rand() - 0.5).slice(0, 3);
-  const answer = films.find((f) => f.id === filmId);
+  const others = pool.sort(() => rand() - 0.5).slice(0, 3);
+  const answer = one<{ id: number; title: string; year: number }>("SELECT id, title, year FROM films WHERE id = ?", filmId);
   const opts = answer ? [...others, answer] : others;
   return opts.sort(() => rand() - 0.5);
 }

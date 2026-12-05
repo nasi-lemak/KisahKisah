@@ -57,7 +57,6 @@ export default async function FilmPage({ params, searchParams }: { params: Param
   const state = user ? viewerFilmState(user.id, film.id) : null;
   const myLists = user ? all<{ id: number; title: string }>("SELECT id, title FROM lists WHERE user_id = ? ORDER BY created_at DESC", user.id) : [];
   const inLists = listsContainingFilm(film.id);
-  const allFilms = all<{ id: number; title: string; year: number }>("SELECT id, title, year FROM films ORDER BY title");
   const today = new Date().toISOString().slice(0, 10);
   const bonuses = bonusesFor(film, undefined, await audience());
   const upcoming = canSignUp(film.release_date, today) ? `film:${film.id}` : null;
@@ -230,7 +229,7 @@ export default async function FilmPage({ params, searchParams }: { params: Param
         <section id="log" className="card scroll-mt-24 p-6">
           {logged && <p className="mb-4 rounded-md border border-jade/40 bg-jade/10 px-3 py-2 text-sm text-emerald-300">{t("film.logged")}</p>}
           <h2 className="mb-4 font-display text-2xl font-bold">{t("film.yourKisah", { title: film.title })}</h2>
-          <LogForm film={{ id: film.id, title: film.title }} films={allFilms} today={today} />
+          <LogForm film={{ id: film.id, slug: film.slug, title: film.title, year: film.year }} today={today} />
         </section>
       )}
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import QRCode from "qrcode";
 import { all } from "@/lib/db";
-import { hasSavedList, listAccess, listCollaborators, listItems, listFilms, type ListSummary } from "@/lib/queries";
+import { hasSavedList, listAccess, listCollaborators, listItems, type ListSummary } from "@/lib/queries";
 import { country } from "@/lib/regions";
 import { EST_HOURS } from "@/lib/rewind";
 import { posterColors } from "@/lib/poster";
@@ -56,9 +56,6 @@ export async function ListView({ list, viewer, viaToken }: { list: ListSummary; 
   const qr = await QRCode.toString(shareUrl, { type: "svg", margin: 0, color: { dark: "#0e1014", light: "#ffffff" } });
   const [c1] = posterColors(items[0]?.slug ?? list.title);
   const [vIcon, vLabel] = VIS[list.visibility as keyof typeof VIS] ?? VIS.public;
-  const allFilms = access.edit
-    ? listFilms({ sort: "title" }).map((f) => ({ id: f.id, title: f.title, year: f.year, flag: country(f.country)?.flag ?? "", kind: f.kind }))
-    : [];
   const kinds = all<{ n: number }>("SELECT COUNT(*) n FROM list_items i JOIN films f ON f.id = i.film_id WHERE i.list_id = ? AND f.kind = 'series'", list.id)[0]?.n ?? 0;
 
   return (
@@ -184,7 +181,7 @@ export async function ListView({ list, viewer, viaToken }: { list: ListSummary; 
         </div>
       )}
 
-      {access.edit && <AddTitles listId={list.id} films={allFilms} inList={items.map((i) => i.id)} />}
+      {access.edit && <AddTitles listId={list.id} inList={items.map((i) => i.id)} />}
 
       {access.own && (
         <div className="space-y-3">

@@ -81,7 +81,29 @@ Test a restore before launch. Uploaded artwork on S3/R2 is already off the serve
 - [ ] `NEXT_PUBLIC_SITE_URL` set; sitemap submitted in Google Search Console (`https://your.site/sitemap.xml`)
 - [ ] Translations reviewed by native speakers (`src/lib/i18n/messages.ts`)
 
-## 7. When to move to Postgres
+## 7. Capacity
+
+Measured on one server with a synthetic database of 50,000 titles, 5,000 members, 300,000 diary logs and 43,000 reviews (scripts in the repo history: `bigdb.cjs` and `perf.cjs`):
+
+| Page | Before fixes | After |
+|---|---|---|
+| `/films` | 8.3 s, 109 MB of HTML | 50–85 ms, 205 KB (60 per page) |
+| Home | 2.9 s | ~150 ms |
+| A film page | 290 ms, 3 MB | 25–40 ms, 130–190 KB |
+| Search | | ~30 ms |
+| Sitemap | 650 ms, 11 MB | index 60 ms; 10,000-URL files ~30 ms |
+
+What made the difference:
+- Per-title counters (logs, ratings, reviews) live in `film_stats`, kept current by triggers instead of being recounted per query.
+- Film lists are paginated.
+- Pickers search on the server (`/api/films/suggest`) instead of shipping the whole catalogue to the browser.
+- Indexes were added where query plans showed full scans (`SCHEMA_INDEXES`).
+- "Popular reviews" only ranks recent reviews.
+- The sitemap is split into files of up to 10,000 URLs.
+
+`PRAGMA optimize` runs on boot.
+
+## 8. When to move to Postgres
 
 Move when you need more than one app server, zero-downtime deploys across machines, or heavy concurrent writes. The database layer is deliberately narrow: every query goes through `one`, `all`, `run` and `tx` in `src/lib/db.ts`, and the SQL is plain. The port:
 

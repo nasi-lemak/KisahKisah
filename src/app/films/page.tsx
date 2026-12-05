@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listFilms, searchSuggestions, type FilmFilter } from "@/lib/queries";
+import { countFilms, listFilms, searchSuggestions, type FilmFilter } from "@/lib/queries";
 import { getI18n } from "@/lib/i18n/server";
 import { COUNTRIES, REGIONS, country, type RegionId } from "@/lib/regions";
 import { GENRES } from "@/lib/catalog";
@@ -22,9 +22,14 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
     region: sp.region && sp.region in REGIONS ? (sp.region as RegionId) : undefined,
     genre: sp.genre && (GENRES as readonly string[]).includes(sp.genre) ? sp.genre : undefined,
     kind: sp.kind === "film" || sp.kind === "series" ? sp.kind : undefined,
-    sort: (["popular", "rating", "newest", "oldest", "title"] as const).find((s) => s === sp.sort) ?? "popular",
+    // A search without a chosen sort shows the best matches first.
+    sort: (["popular", "rating", "newest", "oldest", "title"] as const).find((s) => s === sp.sort) ?? (sp.q ? undefined : "popular"),
   };
-  const films = listFilms(filter);
+  const PER_PAGE = 60;
+  const total = countFilms(filter);
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(sp.page)) || 1));
+  const films = listFilms(filter, { limit: PER_PAGE, offset: (page - 1) * PER_PAGE });
   const suggestions = filter.q && films.length === 0 ? searchSuggestions(filter.q) : [];
   const { t } = await getI18n();
   const c = country(filter.country);
@@ -34,7 +39,8 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
   const more = filter.q && tmdbConfigured() ? await searchTmdb(filter.q).catch(() => []) : [];
   const viewer = more.length ? await currentUser() : null;
   const qs = (patch: Record<string, string | undefined>) => {
-    const next = { ...sp, ...patch };
+    // Changing a filter starts again from page 1.
+    const next = { ...sp, ...("page" in patch ? {} : { page: undefined }), ...patch };
     const s = new URLSearchParams(Object.entries(next).filter(([, v]) => v) as [string, string][]).toString();
     return s ? `/films?${s}` : "/films";
   };
@@ -142,6 +148,17 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
         </div>
       )}
 
+      {pages > 1 && (
+        <nav aria-label={t("films.pages")} className="flex flex-wrap items-center justify-center gap-1 text-sm">
+          {page > 1 && <Link href={qs({ page: String(page - 1) })} rel="prev" className="chip">← {t("films.prev")}</Link>}
+          {pageNumbers(page, pages).map((n, i) => n === 0
+            ? <span key={`gap${i}`} className="px-1 text-muted">…</span>
+            : <Link key={n} href={qs({ page: n === 1 ? undefined : String(n) })} aria-current={n === page ? "page" : undefined} className={`chip ${n === page ? "border-saffron text-saffron" : ""}`}>{n}</Link>)}
+          {page < pages && <Link href={qs({ page: String(page + 1) })} rel="next" className="chip">{t("films.next")} →</Link>}
+          <span className="w-full text-center text-xs text-muted">{t("films.count", { from: (page - 1) * PER_PAGE + 1, to: Math.min(total, page * PER_PAGE), total: total.toLocaleString() })}</span>
+        </nav>
+      )}
+
       {more.length > 0 && (
         <section className="space-y-3">
           <h2 className="section-title">Not here yet? From TMDB</h2>
@@ -151,4 +168,15 @@ export default async function FilmsPage({ searchParams }: { searchParams: SP }) 
       )}
     </div>
   );
+}
+
+/** 1 … 4 5 [6] 7 8 … 40 (0 marks a gap). */
+function pageNumbers(page: number, pages: number): number[] {
+  const keep = new Set([1, pages, page - 2, page - 1, page, page + 1, page + 2].filter((n) => n >= 1 && n <= pages));
+  const out: number[] = [];
+  for (const n of [...keep].sort((a, b) => a - b)) {
+    if (out.length && n - out[out.length - 1] > 1) out.push(0);
+    out.push(n);
+  }
+  return out;
 }

@@ -365,4 +365,8 @@ export const tl: Record<MoreKey, string> = {
   "films.series": "Serye",
   "films.from": "{noun} mula sa {place}",
   "films.results": "Mga resulta para sa “{q}”",
+  "films.pages": "Mga pahina",
+  "films.prev": "Nakaraan",
+  "films.next": "Susunod",
+  "films.count": "{from}–{to} sa {total}",
 };

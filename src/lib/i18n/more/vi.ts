@@ -365,4 +365,8 @@ export const vi: Record<MoreKey, string> = {
   "films.series": "Phim bộ",
   "films.from": "{noun} từ {place}",
   "films.results": "Kết quả cho “{q}”",
+  "films.pages": "Trang",
+  "films.prev": "Trước",
+  "films.next": "Sau",
+  "films.count": "{from}–{to} trên {total}",
 };

@@ -1,5 +1,5 @@
 import "server-only";
-import { searchFilmIds, suggest } from "./search-core";
+import { fold, searchFilmIds, suggest } from "./search-core";
 import { all, db, one } from "./db";
 import { COUNTRIES, type RegionId } from "./regions";
 import { canViewList } from "./visibility";
@@ -13,22 +13,23 @@ export type Film = {
 };
 export type FilmWithStats = Film & { avg_rating: number | null; log_count: number; review_count: number };
 
+// Counters come from film_stats (kept current by triggers), so sorting 50k titles stays fast.
 const FILM_STATS = `
-  (SELECT ROUND(AVG(rating), 2) FROM logs WHERE film_id = f.id AND rating IS NOT NULL) AS avg_rating,
-  (SELECT COUNT(*) FROM logs WHERE film_id = f.id) AS log_count,
-  (SELECT COUNT(*) FROM reviews WHERE film_id = f.id) AS review_count`;
+  CASE WHEN s.rating_n > 0 THEN ROUND(s.rating_sum / s.rating_n, 2) END AS avg_rating,
+  COALESCE(s.log_count, 0) AS log_count,
+  COALESCE(s.review_count, 0) AS review_count`;
+const FILM_FROM = "films f LEFT JOIN film_stats s ON s.film_id = f.id";
 
 export type FilmFilter = { q?: string; country?: string; region?: RegionId; genre?: string; kind?: "film" | "series"; sort?: "popular" | "rating" | "newest" | "oldest" | "title" };
 
-export function listFilms(f: FilmFilter = {}): FilmWithStats[] {
+function filmWhere(f: FilmFilter): { where: string[]; params: (string | number)[]; ranked: number[] | null } {
   const where: string[] = [];
-  const params: string[] = [];
+  const params: (string | number)[] = [];
   // Search: ids ranked by relevance (title, original title, director, cast; any script, accents ignored).
   let ranked: number[] | null = null;
   if (f.q) {
     ranked = searchFilmIds(db(), f.q);
-    if (!ranked.length) return [];
-    where.push(`f.id IN (${ranked.join(",")})`);
+    where.push(ranked.length ? `f.id IN (${ranked.join(",")})` : "0");
   }
   if (f.country) {
     where.push("f.country = ?");
@@ -46,32 +47,48 @@ export function listFilms(f: FilmFilter = {}): FilmWithStats[] {
     where.push("(',' || f.genres || ',') LIKE ?");
     params.push(`%,${f.genre},%`);
   }
-  const order = {
-    popular: "log_count DESC, avg_rating DESC",
-    rating: "avg_rating IS NULL, avg_rating DESC",
-    newest: "f.year DESC",
-    oldest: "f.year ASC",
-    title: "f.title COLLATE NOCASE",
-  }[f.sort ?? "popular"];
-  const rows = all<FilmWithStats>(
-    `SELECT f.*, ${FILM_STATS} FROM films f ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order}, f.title`,
-    ...params,
+  return { where, params, ranked };
+}
+
+/** One page of titles. Searches without an explicit sort come back best match first. */
+export function listFilms(f: FilmFilter = {}, page: { limit?: number; offset?: number } = {}): FilmWithStats[] {
+  const { where, params, ranked } = filmWhere(f);
+  if (ranked && !ranked.length) return [];
+  const order = ranked && !f.sort
+    ? `instr(',${ranked.join(",")},', ',' || f.id || ',')`
+    : {
+        popular: "log_count DESC, avg_rating DESC",
+        rating: "avg_rating IS NULL, avg_rating DESC",
+        newest: "f.year DESC",
+        oldest: "f.year ASC",
+        title: "f.title COLLATE NOCASE",
+      }[f.sort ?? "popular"];
+  const limit = Math.max(1, Math.min(500, page.limit ?? 60));
+  return all<FilmWithStats>(
+    `SELECT f.*, ${FILM_STATS} FROM ${FILM_FROM} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY ${order}, f.title LIMIT ? OFFSET ?`,
+    ...params, limit, Math.max(0, page.offset ?? 0),
   );
-  // A search with no explicit sort shows the best matches first.
-  if (ranked && !f.sort) {
-    const pos = new Map(ranked.map((id, i) => [id, i]));
-    rows.sort((a, b) => pos.get(a.id)! - pos.get(b.id)!);
-  }
-  return rows;
+}
+
+export function countFilms(f: FilmFilter = {}): number {
+  const { where, params, ranked } = filmWhere(f);
+  if (ranked && !ranked.length) return 0;
+  return one<{ n: number }>(`SELECT COUNT(*) n FROM films f ${where.length ? `WHERE ${where.join(" AND ")}` : ""}`, ...params)!.n;
 }
 
 /** "Did you mean …?" when a search finds nothing (typos, near spellings, any script). */
 export function searchSuggestions(q: string): { slug: string; title: string; year: number; original_title: string | null }[] {
-  return suggest(q, all<{ slug: string; title: string; year: number; original_title: string | null }>("SELECT slug, title, year, original_title FROM films"));
+  const grams = [...new Set([...fold(q).replace(/\s+/g, " ")].map((_, i, a) => a.slice(i, i + 3).join("")).filter((g) => [...g].length === 3 && g.trim().length === 3))].slice(0, 24);
+  if (!grams.length) return [];
+  const match = grams.map((g) => `"${g.replace(/"/g, "")}"`).join(" OR ");
+  const candidates = all<{ slug: string; title: string; year: number; original_title: string | null }>(
+    "SELECT f.slug, f.title, f.year, f.original_title FROM films_tri t JOIN films f ON f.id = t.rowid WHERE films_tri MATCH ? ORDER BY rank LIMIT 400", match,
+  );
+  return suggest(q, candidates);
 }
 
 export function filmBySlug(slug: string): FilmWithStats | undefined {
-  return one<FilmWithStats>(`SELECT f.*, ${FILM_STATS} FROM films f WHERE f.slug = ?`, slug);
+  return one<FilmWithStats>(`SELECT f.*, ${FILM_STATS} FROM ${FILM_FROM} WHERE f.slug = ?`, slug);
 }
 
 export function filmById(id: number): Film | undefined {
@@ -125,8 +142,16 @@ export function recentReviews(limit = 10, viewerId = 0): Review[] {
   return all<Review>(`${REVIEW_SELECT} WHERE ${VISIBLE} ORDER BY r.created_at DESC LIMIT ?`, viewerId, limit);
 }
 
+/** Most-liked recent reviews: this fortnight, else this quarter, else all time (only recent rows get counted). */
 export function popularReviews(limit = 6, viewerId = 0): Review[] {
-  return all<Review>(`${REVIEW_SELECT} WHERE ${VISIBLE} ORDER BY like_count DESC, r.created_at DESC LIMIT ?`, viewerId, limit);
+  for (const days of [14, 90, null]) {
+    const rows = all<Review>(
+      `${REVIEW_SELECT} WHERE ${VISIBLE} ${days ? `AND r.created_at >= datetime('now', '-${days} days')` : ""} ORDER BY like_count DESC, r.created_at DESC LIMIT ?`,
+      viewerId, limit,
+    );
+    if (rows.length >= limit || days === null) return rows;
+  }
+  return [];
 }
 
 export function reviewsByUser(userId: number, viewerId = 0): Review[] {

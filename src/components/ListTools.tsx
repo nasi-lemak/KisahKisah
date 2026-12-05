@@ -1,5 +1,6 @@
 "use client";
 
+import { useFilmSearch } from "./FilmSearch";
 import { useActionState, useState, useTransition } from "react";
 import { addToList, inviteCollaborator, updateListDetails } from "@/app/actions";
 import { Notice, Submit, useKeptAction } from "./forms";
@@ -7,13 +8,14 @@ import { toast } from "./Toaster";
 import { useT } from "./I18n";
 
 /** Search the catalogue and add titles in place (owner or collaborators). */
-export function AddTitles({ listId, films, inList }: { listId: number; films: { id: number; title: string; year: number; flag: string; kind: string }[]; inList: number[] }) {
+export function AddTitles({ listId, inList }: { listId: number; inList: number[] }) {
   const [q, setQ] = useState("");
   const [added, setAdded] = useState<number[]>([]);
   const [pending, start] = useTransition();
   const t = useT();
   const have = new Set([...inList, ...added]);
-  const matches = q.trim().length < 2 ? [] : films.filter((f) => !have.has(f.id) && `${f.title} ${f.year}`.toLowerCase().includes(q.toLowerCase())).slice(0, 6);
+  const found = useFilmSearch(q, { enabled: q.trim().length >= 2 });
+  const matches = q.trim().length < 2 ? [] : found.filter((f) => !have.has(f.id)).slice(0, 6);
   return (
     <div className="glass p-4">
       <label className="label" htmlFor="add-title">{t("lists.tools.addTitles")}</label>

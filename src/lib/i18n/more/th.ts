@@ -365,4 +365,8 @@ export const th: Record<MoreKey, string> = {
   "films.series": "ซีรีส์",
   "films.from": "{noun}จาก {place}",
   "films.results": "ผลการค้นหา “{q}”",
+  "films.pages": "หน้า",
+  "films.prev": "ก่อนหน้า",
+  "films.next": "ถัดไป",
+  "films.count": "{from}–{to} จาก {total}",
 };

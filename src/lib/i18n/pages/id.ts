@@ -72,6 +72,7 @@ export const id: Record<PageKey, string> = {
   "log.hintPopcorn": "Pembaca main game arkade 20 detik di halamanmu.",
   "log.giveRating": "Beri rating bintang di atas. Itulah yang akan ditebak pembaca!",
   "log.question": "Pertanyaanmu",
+  "log.emojiAnswer": "Film mana yang jadi jawaban teka-tekimu?",
   "log.option": "Pilihan {n}",
   "log.optionCorrect": "Pilihan {n} (jawaban benar)",
   "log.publish": "Terbitkan ulasan",

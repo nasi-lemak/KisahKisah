@@ -4,10 +4,11 @@ import { useState } from "react";
 import { submitCampaign, updateCampaignBrief } from "@/app/partner/actions";
 import { saveTicketBonus, scheduleCampaign } from "@/app/admin/actions";
 import { Notice, Submit, useKeptAction } from "../forms";
+import { SlugSuggest } from "../FilmSearch";
 
 type C = { markets?: string; id: number; title: string; tagline: string; synopsis: string; release_date: string | null; motif: string; country: string; color1: string; color2: string; starts_on: string | null; ends_on: string | null; featured?: string; film_slug?: string | null };
 
-export function CampaignBriefForm({ c, countries, locked, films = [] }: { c: C; countries: { code: string; name: string; flag: string }[]; locked: boolean; films?: { slug: string; title: string; year: number }[] }) {
+export function CampaignBriefForm({ c, countries, locked }: { c: C; countries: { code: string; name: string; flag: string }[]; locked: boolean }) {
   const [state, action, pending] = useKeptAction(updateCampaignBrief);
   const [v, setV] = useState({ title: c.title, tagline: c.tagline, motif: c.motif, color1: c.color1, color2: c.color2 });
   return (
@@ -63,8 +64,7 @@ export function CampaignBriefForm({ c, countries, locked, films = [] }: { c: C; 
         </div>
         <div>
           <label className="label" htmlFor="cb-film">The title's page on KisahKisah (optional)</label>
-          <input id="cb-film" name="film_slug" list="cb-films" className="input" defaultValue={c.film_slug ?? ""} placeholder="Start typing, e.g. pulau-2023" />
-          <datalist id="cb-films">{films.map((f) => <option key={f.slug} value={f.slug}>{f.title} ({f.year})</option>)}</datalist>
+          <SlugSuggest id="cb-film" name="film_slug" defaultValue={c.film_slug} placeholder="Start typing, e.g. pulau-2023" />
           <p className="mt-1 text-xs text-muted">Linking it lets fans' reminders and partner-cinema ticket bonuses count toward your campaign. Not listed? Ask us to add it.</p>
         </div>
         <fieldset>
@@ -128,7 +128,7 @@ export function ScheduleForm({ c }: { c: C }) {
   );
 }
 
-export function TicketBonusForm({ c, films, items }: { c: { id: number; film_slug: string | null; ticket_bonus_pct: number; ticket_item: string | null }; films: { slug: string; title: string; year: number }[]; items: { id: string; name: string }[] }) {
+export function TicketBonusForm({ c, items }: { c: { id: number; film_slug: string | null; ticket_bonus_pct: number; ticket_item: string | null }; items: { id: string; name: string }[] }) {
   const [state, action, pending] = useKeptAction(saveTicketBonus);
   return (
     <form onSubmit={action} className="space-y-3">
@@ -136,8 +136,7 @@ export function TicketBonusForm({ c, films, items }: { c: { id: number; film_slu
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className="label" htmlFor="tb-film">Catalogue title</label>
-          <input id="tb-film" name="film_slug" list="tb-films" className="input" defaultValue={c.film_slug ?? ""} />
-          <datalist id="tb-films">{films.map((f) => <option key={f.slug} value={f.slug}>{f.title} ({f.year})</option>)}</datalist>
+          <SlugSuggest id="tb-film" name="film_slug" defaultValue={c.film_slug} />
         </div>
         <div>
           <label className="label" htmlFor="tb-pct">Extra KP on tickets (%)</label>

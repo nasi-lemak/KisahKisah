@@ -71,6 +71,7 @@ export const en = {
   "log.hintPopcorn": "Readers play a 20-second arcade game on your page.",
   "log.giveRating": "Give a star rating above. That's what readers will guess!",
   "log.question": "Your question",
+  "log.emojiAnswer": "Which film is your riddle about?",
   "log.option": "Option {n}",
   "log.optionCorrect": "Option {n} (correct answer)",
   "log.publish": "Publish review",

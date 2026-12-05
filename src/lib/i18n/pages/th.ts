@@ -72,6 +72,7 @@ export const th: Record<PageKey, string> = {
   "log.hintPopcorn": "ผู้อ่านเล่นเกมอาร์เคด 20 วินาทีบนหน้าของคุณ",
   "log.giveRating": "ให้คะแนนดาวด้านบนก่อน นั่นแหละคือสิ่งที่ผู้อ่านจะทาย!",
   "log.question": "คำถามของคุณ",
+  "log.emojiAnswer": "ปริศนานี้หมายถึงหนังเรื่องไหน?",
   "log.option": "ตัวเลือก {n}",
   "log.optionCorrect": "ตัวเลือก {n} (คำตอบที่ถูก)",
   "log.publish": "เผยแพร่รีวิว",

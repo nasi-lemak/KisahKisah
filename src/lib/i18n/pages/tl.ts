@@ -72,6 +72,7 @@ export const tl: Record<PageKey, string> = {
   "log.hintPopcorn": "Maglalaro ang readers ng 20-segundong arcade game sa page mo.",
   "log.giveRating": "Magbigay ng star rating sa itaas. Iyan ang huhulaan ng readers!",
   "log.question": "Ang tanong mo",
+  "log.emojiAnswer": "Anong pelikula ang sagot sa bugtong mo?",
   "log.option": "Pagpipilian {n}",
   "log.optionCorrect": "Pagpipilian {n} (tamang sagot)",
   "log.publish": "I-publish ang review",

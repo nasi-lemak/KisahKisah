@@ -8,6 +8,7 @@ import {
 } from "@/app/actions";
 import { toast } from "./Toaster";
 import { useT } from "./I18n";
+import { useFilmSearch } from "./FilmSearch";
 
 /**
  * Like useActionState, but submits via onSubmit so React doesn't reset the
@@ -217,13 +218,16 @@ export function CheckinButton({ done }: { done: boolean }) {
 
 type PickFilm = { id: number; title: string; year: number; country: string; flag: string };
 
-export function ListBuilder({ films, preselect }: { films: PickFilm[]; preselect?: number }) {
+export function ListBuilder({ preselect }: { preselect?: PickFilm }) {
   const [state, action, pending] = useKeptAction(createList);
   const t = useT();
-  const [chosen, setChosen] = useState<number[]>(preselect ? [preselect] : []);
+  const [picked, setPicked] = useState<PickFilm[]>(preselect ? [preselect] : []);
   const [q, setQ] = useState("");
-  const byId = new Map(films.map((f) => [f.id, f]));
-  const matches = films.filter((f) => !chosen.includes(f.id) && (!q || `${f.title} ${f.year}`.toLowerCase().includes(q.toLowerCase()))).slice(0, 8);
+  const chosen = picked.map((f) => f.id);
+  const byId = new Map(picked.map((f) => [f.id, f]));
+  const setChosen = (fn: (ids: number[]) => number[]) => setPicked((p) => { const m = new Map(p.map((f) => [f.id, f])); return fn(p.map((f) => f.id)).map((id) => m.get(id)!).filter(Boolean); });
+  const found = useFilmSearch(q);
+  const matches = found.filter((f) => !chosen.includes(f.id)).slice(0, 8);
   const move = (i: number, d: number) =>
     setChosen((c) => {
       const n = [...c];
@@ -266,7 +270,7 @@ export function ListBuilder({ films, preselect }: { films: PickFilm[]; preselect
         <input id="picker" className="input" placeholder={t("lists.form.search")} value={q} onChange={(e) => setQ(e.target.value)} />
         <div className="card divide-y divide-line">
           {matches.map((f) => (
-            <button type="button" key={f.id} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-raised" onClick={() => setChosen((c) => [...c, f.id])}>
+            <button type="button" key={f.id} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-raised" onClick={() => setPicked((p) => [...p, f])}>
               <span>{f.flag}</span>
               <span className="flex-1">{f.title} <span className="text-muted">({f.year})</span></span>
               <span className="text-jade">{t("lists.form.add")}</span>

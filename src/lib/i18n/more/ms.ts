@@ -365,4 +365,8 @@ export const ms: Record<MoreKey, string> = {
   "films.series": "Siri",
   "films.from": "{noun} dari {place}",
   "films.results": "Hasil carian untuk “{q}”",
+  "films.pages": "Halaman",
+  "films.prev": "Sebelumnya",
+  "films.next": "Seterusnya",
+  "films.count": "{from}–{to} daripada {total}",
 };

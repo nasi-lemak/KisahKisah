@@ -15,11 +15,11 @@ import { EventCard } from "@/components/EventBanner";
 export default async function Home() {
   const t = await getT();
   const user = await currentUser();
-  const films = listFilms({ sort: "popular" });
-  const sea = listFilms({ region: "sea", sort: "popular" }).slice(0, 12);
-  const east = listFilms({ region: "east", sort: "rating" }).slice(0, 6);
-  const world = listFilms({ sort: "popular" }).filter((f) => !["sea"].includes(COUNTRIES.find((c) => c.code === f.country)?.region ?? "")).slice(0, 6);
-  const series = listFilms({ kind: "series", sort: "popular" }).slice(0, 6);
+  const films = listFilms({ sort: "popular" }, { limit: 40 });
+  const sea = listFilms({ region: "sea", sort: "popular" }, { limit: 12 });
+  const east = listFilms({ region: "east", sort: "rating" }, { limit: 6 });
+  const world = films.filter((f) => COUNTRIES.find((c) => c.code === f.country)?.region !== "sea").slice(0, 6);
+  const series = listFilms({ kind: "series", sort: "popular" }, { limit: 6 });
   const who = await audience();
   const live = activeEvents(undefined, who);
   const soon = upcomingEvents(undefined, 4 - Math.min(live.length, 4), who);

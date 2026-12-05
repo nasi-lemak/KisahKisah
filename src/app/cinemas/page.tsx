@@ -14,7 +14,7 @@ export default async function CinemasPage() {
   const chains = CHAINS.map((c) => ({ id: c.id, name: c.name, currency: COUNTRY_BY_CODE[c.country].currency, flag: COUNTRY_BY_CODE[c.country].flag }));
   const links = user ? cinemaLinks(user.id) : [];
   const history = user ? purchases(user.id) : [];
-  const films = listFilms({ sort: "title" }).map((f) => ({ id: f.id, title: f.title, flag: country(f.country)?.flag ?? "" }));
+  const films = listFilms({ sort: "popular" }, { limit: 300 }).sort((a, b) => a.title.localeCompare(b.title)).map((f) => ({ id: f.id, title: f.title, flag: country(f.country)?.flag ?? "" }));
 
   return (
     <div className="space-y-10">

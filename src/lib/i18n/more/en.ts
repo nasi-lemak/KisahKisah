@@ -364,6 +364,10 @@ export const en = {
   "films.series": "Series",
   "films.from": "{noun} from {place}",
   "films.results": "Results for “{q}”",
+  "films.pages": "Pages",
+  "films.prev": "Previous",
+  "films.next": "Next",
+  "films.count": "{from}–{to} of {total}",
 };
 
 export type MoreKey = keyof typeof en;

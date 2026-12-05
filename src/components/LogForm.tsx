@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { logFilm } from "@/app/actions";
 import { useT } from "./I18n";
+import { FilmPicker } from "./FilmSearch";
 import type { MsgKey } from "@/lib/i18n/messages";
 import { Notice, Submit, useKeptAction } from "./forms";
 
@@ -34,7 +35,7 @@ const GAMES = [
   { id: "popcorn", icon: "🍿", name: "Popcorn Catch", hint: "log.hintPopcorn" },
 ] as const satisfies readonly { id: string; icon: string; name: string; hint: MsgKey | null }[];
 
-export function LogForm({ film, films, today }: { film: { id: number; title: string }; films: { id: number; title: string; year: number }[]; today: string }) {
+export function LogForm({ film, today }: { film: { id: number; slug: string; title: string; year: number }; today: string }) {
   const [state, action, pending] = useKeptAction(logFilm);
   const t = useT();
   const [rating, setRating] = useState(0);
@@ -113,13 +114,7 @@ export function LogForm({ film, films, today }: { film: { id: number; title: str
             {game === "emoji" && (
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 <input name="emoji_clue" className="input text-xl" placeholder="🚄🧟‍♂️👨‍👧" maxLength={40} required />
-                <select name="emoji_film" className="input" defaultValue={film.id} required>
-                  {films.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.title} ({f.year})
-                    </option>
-                  ))}
-                </select>
+                <FilmPicker name="emoji_film" initial={film} label={t("log.emojiAnswer")} />
               </div>
             )}
             {game === "guess_rating" && !rating && <p className="mt-2 text-xs text-saffron">{t("log.giveRating")}</p>}
