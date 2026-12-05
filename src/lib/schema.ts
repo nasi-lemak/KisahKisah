@@ -669,3 +669,13 @@ CREATE INDEX IF NOT EXISTS cinema_purchases_user ON cinema_purchases(user_id);
 CREATE INDEX IF NOT EXISTS points_ledger_recent ON points_ledger(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS logs_user_film ON logs(user_id, film_id);
 `;
+
+/** Films a member said they love during onboarding: they seed recommendations without touching the diary. */
+export const SCHEMA_V13 = `
+CREATE TABLE IF NOT EXISTS taste_seeds (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  film_id INTEGER NOT NULL REFERENCES films(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, film_id)
+);
+`;

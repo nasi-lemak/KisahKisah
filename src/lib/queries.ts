@@ -390,6 +390,14 @@ export function eventClaimCount(eventId: string, occurrence: string): number {
   return one<{ n: number }>("SELECT COUNT(DISTINCT user_id) n FROM event_claims WHERE event_id = ? AND occurrence = ?", eventId, occurrence)?.n ?? 0;
 }
 
+/** Titles by id, in the order given. */
+export function filmsByIds(ids: number[]): Film[] {
+  if (!ids.length) return [];
+  const rows = all<Film>(`SELECT * FROM films WHERE id IN (${ids.map(() => "?").join(",")})`, ...ids);
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  return ids.map((id) => byId.get(id)).filter((f): f is Film => !!f);
+}
+
 export function filmsBySlugs(slugs: string[]): Film[] {
   if (!slugs.length) return [];
   const rows = all<Film>(`SELECT * FROM films WHERE slug IN (${slugs.map(() => "?").join(",")})`, ...slugs);

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/auth";
-import { countryCounts, feedReviews, listFilms, popularReviews, recentLists } from "@/lib/queries";
+import { countryCounts, feedReviews, filmsByIds, listFilms, popularReviews, recentLists } from "@/lib/queries";
+import { forYou } from "@/lib/recommend";
 import { COUNTRIES, REGIONS } from "@/lib/regions";
 import { CHAINS } from "@/lib/cinema";
 import { Poster, KP } from "@/components/ui";
@@ -20,6 +21,9 @@ export default async function Home() {
   const east = listFilms({ region: "east", sort: "rating" }, { limit: 6 });
   const world = films.filter((f) => COUNTRIES.find((c) => c.code === f.country)?.region !== "sea").slice(0, 6);
   const series = listFilms({ kind: "series", sort: "popular" }, { limit: 6 });
+  const fy = user ? forYou(user.id, 6) : [];
+  const fyFilms = new Map(filmsByIds(fy.map((x) => x.id)).map((f) => [f.id, f]));
+  const picks = fy.filter((x) => fyFilms.has(x.id)).map((x) => ({ f: fyFilms.get(x.id)!, because: x.genre ? t("rec.genre", { genre: x.because }) : t("rec.because", { title: x.because }) }));
   const who = await audience();
   const live = activeEvents(undefined, who);
   const soon = upcomingEvents(undefined, 4 - Math.min(live.length, 4), who);
@@ -113,6 +117,24 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {user && (
+        <section>
+          <div className="section-title">{t("rec.forYou")}</div>
+          {picks.length ? (
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+              {picks.map(({ f, because }) => (
+                <div key={f.id}>
+                  <Poster film={f} />
+                  <div className="mt-1 line-clamp-1 text-[0.7rem] text-muted" title={because}>{because}</div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">{t("rec.empty")} <Link href="/films" className="text-saffron">{t("home.browse")} →</Link></p>
+          )}
+        </section>
+      )}
 
       <section>
         <div className="section-title flex items-baseline justify-between">

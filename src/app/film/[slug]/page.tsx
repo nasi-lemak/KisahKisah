@@ -21,6 +21,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { absolute, snippet, titleSchema } from "@/lib/seo-core";
 import { siteUrl } from "@/lib/site";
 import { getI18n } from "@/lib/i18n/server";
+import { moreLikeThis, reasonLabel } from "@/lib/recommend";
+import { filmsByIds } from "@/lib/queries";
 import { NotifyButton } from "@/components/NotifyButton";
 import { reminderState } from "@/lib/reminders";
 import { canSignUp } from "@/lib/reminders-core";
@@ -61,6 +63,9 @@ export default async function FilmPage({ params, searchParams }: { params: Param
   const bonuses = bonusesFor(film, undefined, await audience());
   const upcoming = canSignUp(film.release_date, today) ? `film:${film.id}` : null;
   const { t, date } = await getI18n();
+  const recs = moreLikeThis(film.id, 12);
+  const recFilms = new Map(filmsByIds(recs.map((r) => r.id)).map((f) => [f.id, f]));
+  const similar = recs.filter((r) => recFilms.has(r.id)).map((r) => ({ f: recFilms.get(r.id)!, why: reasonLabel(r.reason, t) }));
   const ticketCampaign = one<{ id: number; title: string; ticket_bonus_pct: number; markets: string }>(
     `SELECT id, title, ticket_bonus_pct, markets FROM campaigns WHERE film_slug = ? AND status = 'scheduled' AND starts_on <= ? AND ends_on >= ?
        AND (ticket_bonus_pct > 0 OR ticket_item IS NOT NULL) LIMIT 1`, film.slug, today, today,
@@ -224,6 +229,20 @@ export default async function FilmPage({ params, searchParams }: { params: Param
       </div>
 
       <ScoresPanel film={film} signedIn={!!user} />
+
+      {similar.length > 0 && (
+        <section>
+          <h2 className="section-title">{t("rec.moreLikeThis")}</h2>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+            {similar.map(({ f, why }) => (
+              <div key={f.id}>
+                <Poster film={f} />
+                <div className="mt-1 line-clamp-1 text-[0.7rem] text-muted" title={why}>{why}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {user && (
         <section id="log" className="card scroll-mt-24 p-6">

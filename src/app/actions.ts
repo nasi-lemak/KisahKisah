@@ -11,6 +11,7 @@ import { minutes, normalizeEmail, passwordProblem, validEmail } from "@/lib/secu
 import { sendVerification } from "@/lib/account-mail";
 import { startChallenge, twoFactorEnabled } from "@/lib/twofactor";
 import { blockedBetween, isSuspended } from "@/lib/moderation";
+import { notePost, postingProblem } from "@/lib/antispam";
 import { award, checkAchievements, grantItem, notify, POINTS, unlock } from "@/lib/rewards";
 import { BUNDLES, ITEM_BY_ID, STARTER_ITEMS, bundlePrice } from "@/lib/shop";
 import { SHOWCASES } from "@/lib/profile";
@@ -69,7 +70,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   });
   await sendVerification(id, email, displayName);
   await createSession(id);
-  redirect(safeNext(str(form, "next")) === "/" ? "/films" : safeNext(str(form, "next")));
+  redirect(safeNext(str(form, "next")) === "/" ? "/welcome" : safeNext(str(form, "next")));
 }
 
 // A real-looking hash so unknown usernames take as long to reject as wrong passwords.
@@ -136,8 +137,13 @@ export async function logFilm(_: FormState, form: FormData): Promise<FormState> 
   const body = str(form, "body", 8000);
   const spoiler = form.get("spoiler") === "on" ? 1 : 0;
   const links = parseLinks(str(form, "links", 2000));
+  if (body || links.length) {
+    const spam = postingProblem(user, "review", [body, links.join(" ")]);
+    if (spam) return { error: spam };
+  }
 
   let game: ReturnType<typeof configFromForm> = { type: "none", config: {} };
+  if (body) notePost(user.id, "review");
   if (body) {
     try {
       game = configFromForm(str(form, "game_type"), form);
@@ -207,6 +213,9 @@ export async function addComment(_: FormState, form: FormData): Promise<FormStat
   const banned = isSuspended(user.id);
   if (banned) return { error: `Your account is suspended (${banned}).` };
   if (blockedBetween(user.id, r.user_id)) return { error: "You can't comment here." };
+  const spam = postingProblem(user, "comment", [body]);
+  if (spam) return { error: spam };
+  notePost(user.id, "comment");
   const c = run("INSERT INTO comments (review_id, user_id, body) VALUES (?,?,?)", reviewId, user.id, body);
   const today = new Date().toISOString().slice(0, 10);
   const todays = one<{ n: number }>("SELECT COUNT(*) n FROM points_ledger WHERE user_id = ? AND reason = 'comment' AND created_at >= ?", user.id, today)?.n ?? 0;
@@ -266,6 +275,9 @@ export async function createList(_: FormState, form: FormData): Promise<FormStat
   const description = str(form, "description", 1000);
   const ranked = form.get("ranked") === "on" ? 1 : 0;
   const filmIds = [...new Set(form.getAll("film").map(Number).filter(Boolean))].slice(0, 100);
+  const spam = postingProblem(user, "list", [title, description]);
+  if (spam) return { error: spam };
+  notePost(user.id, "list");
   const id = tx(() => {
     const visibility = ["public", "unlisted", "private"].includes(str(form, "visibility")) ? str(form, "visibility") : "public";
     const lid = Number(
