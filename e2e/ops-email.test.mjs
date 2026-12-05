@@ -130,3 +130,14 @@ test("metrics page and server error log", async () => {
   assert.deepEqual(b.errors, []);
   await k.context().close();
 });
+
+test("reminder emails off: the in-app notice still comes, the email doesn't", async () => {
+  const uid = server.sql("SELECT id FROM users WHERE username = 'linh'")[0].id;
+  const film = server.sql("SELECT id, title FROM films WHERE slug = 'exhuma-2024'")[0];
+  server.sql("UPDATE films SET release_date = date('now') WHERE id = ?", film.id);
+  server.sql("UPDATE users SET email_prefs = '{\"reminders\":false}' WHERE id = ?", uid);
+  server.sql("INSERT INTO reminders (user_id, target) VALUES (?, ?)", uid, `film:${film.id}`);
+  assert.match((await cron()).ran.reminders, /^1 sent, 0 emailed/);
+  assert.equal(server.sql("SELECT COUNT(*) n FROM notifications WHERE user_id = ? AND kind = 'reminder'", uid)[0].n, 1);
+  assert.equal(server.sql("SELECT COUNT(*) n FROM outbox WHERE to_addr = 'linh@example.com' AND subject LIKE 'Out today:%'")[0].n, 0);
+});

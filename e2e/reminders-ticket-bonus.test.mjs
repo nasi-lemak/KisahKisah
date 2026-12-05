@@ -84,8 +84,10 @@ test("release day: reminders sent once, by email and in-app", async () => {
   const second = await toastText(k, "Jobs ran");
   assert.match(first, /reminders: 1 sent, 1 emailed/);
   assert.match(second, /reminders: 0 sent, 0 emailed/, "second run is idempotent");
-  const mail = server.sql("SELECT subject FROM outbox WHERE to_addr = 'aisyah@example.com' ORDER BY id DESC LIMIT 1")[0];
-  assert.equal(mail?.subject, "Out today: Pulau Hantu");
+  // The same run may also send aisyah her weekly digest, so look for the reminder by subject.
+  const mails = server.sql("SELECT subject, body FROM outbox WHERE to_addr = 'aisyah@example.com' AND subject LIKE 'Out today:%'");
+  assert.deepEqual(mails.map((m) => m.subject), ["Out today: Pulau Hantu"]);
+  assert.match(mails[0].body, /\/unsubscribe\?u=\d+&k=reminders&s=/, "reminder carries a one-click unsubscribe link");
   const notes = server.sql("SELECT n.title FROM notifications n JOIN users u ON u.id = n.user_id WHERE u.username = 'aisyah' AND n.kind = 'reminder'");
   assert.deepEqual(notes.map((n) => n.title), ["Out today: Pulau Hantu"]);
   await fan.go(`/events/cmp-${cid}`);
@@ -108,7 +110,7 @@ test("cron endpoint needs the secret", async () => {
   assert.equal(c3.status(), 200, "right secret");
   const j = await c3.json();
   assert.equal(j.ok, true);
-  assert.deepEqual(Object.keys(j.ran).sort(), ["cleanup", "reminders"]);
+  assert.deepEqual(Object.keys(j.ran).sort(), ["cleanup", "digest", "reminders"]);
   assert.equal(j.ran.reminders, "0 sent, 0 emailed");
   assert.deepEqual(b.errors, []);
 });
