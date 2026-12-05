@@ -21,6 +21,7 @@ import { getLocale, getT } from "@/lib/i18n/server";
 import { MESSAGES } from "@/lib/i18n/messages";
 import { I18nProvider } from "@/components/I18n";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { PwaSetup } from "@/components/Pwa";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+export const viewport = { themeColor: "#15171c", colorScheme: "dark" as const };
 
 const NAV = [
   { href: "/films", key: "nav.films" },
@@ -136,7 +139,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 Kisah<span className="text-saffron">Kisah</span>
               </div>
               <p className="mt-2">{t("footer.tagline")} Selamat datang, welcome, 환영합니다, bienvenue.</p>
-              <div className="mt-4"><LanguagePicker current={locale} label={t("lang.label")} /></div>
+              <div className="mt-4 flex flex-wrap items-center gap-3"><LanguagePicker current={locale} label={t("lang.label")} /><PwaSetup installLabel={t("pwa.install")} iosHint={t("pwa.iosHint")} /></div>
               {locale !== "en" && <p className="mt-1 text-xs">{t("lang.note")}</p>}
             </div>
             <div className="flex flex-col gap-1">

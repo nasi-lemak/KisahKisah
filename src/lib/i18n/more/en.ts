@@ -354,6 +354,11 @@ export const en = {
   "report.unblock": "Unblock",
   "report.block": "🚫 Block",
   "search.didYouMean": "Did you mean",
+  "pwa.install": "📲 Install the app",
+  "pwa.iosHint": "On iPhone: tap Share, then “Add to Home Screen”.",
+  "offline.title": "You're offline",
+  "offline.body": "No connection right now. Your diary and reviews are safe; reconnect and pick up where you left off.",
+  "offline.retry": "Try again",
 };
 
 export type MoreKey = keyof typeof en;

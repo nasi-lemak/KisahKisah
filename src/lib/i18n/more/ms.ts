@@ -355,4 +355,9 @@ export const ms: Record<MoreKey, string> = {
   "report.unblock": "Nyahsekat",
   "report.block": "🚫 Sekat",
   "search.didYouMean": "Adakah maksud anda",
+  "pwa.install": "📲 Pasang aplikasi",
+  "pwa.iosHint": "Di iPhone: ketik Kongsi, kemudian “Tambah ke Skrin Utama”.",
+  "offline.title": "Anda di luar talian",
+  "offline.body": "Tiada sambungan buat masa ini. Diari dan ulasan anda selamat; sambung semula dan teruskan.",
+  "offline.retry": "Cuba lagi",
 };

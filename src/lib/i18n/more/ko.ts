@@ -355,4 +355,9 @@ export const ko: Record<MoreKey, string> = {
   "report.unblock": "차단 해제",
   "report.block": "🚫 차단",
   "search.didYouMean": "혹시 이걸 찾으셨나요?",
+  "pwa.install": "📲 앱 설치하기",
+  "pwa.iosHint": "iPhone: 공유를 누른 뒤 “홈 화면에 추가”를 선택하세요.",
+  "offline.title": "오프라인 상태예요",
+  "offline.body": "지금은 연결이 없어요. 다이어리와 리뷰는 안전해요. 다시 연결하면 이어서 할 수 있어요.",
+  "offline.retry": "다시 시도",
 };

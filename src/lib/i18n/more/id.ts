@@ -355,4 +355,9 @@ export const id: Record<MoreKey, string> = {
   "report.unblock": "Buka blokir",
   "report.block": "🚫 Blokir",
   "search.didYouMean": "Maksudmu",
+  "pwa.install": "📲 Pasang aplikasi",
+  "pwa.iosHint": "Di iPhone: ketuk Bagikan, lalu “Tambahkan ke Layar Utama”.",
+  "offline.title": "Kamu sedang offline",
+  "offline.body": "Tidak ada koneksi saat ini. Catatan dan ulasanmu aman; sambungkan lagi dan lanjutkan.",
+  "offline.retry": "Coba lagi",
 };

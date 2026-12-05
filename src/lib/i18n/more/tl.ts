@@ -355,4 +355,9 @@ export const tl: Record<MoreKey, string> = {
   "report.unblock": "I-unblock",
   "report.block": "🚫 I-block",
   "search.didYouMean": "Ito ba ang hinahanap mo:",
+  "pwa.install": "📲 I-install ang app",
+  "pwa.iosHint": "Sa iPhone: i-tap ang Share, tapos “Add to Home Screen”.",
+  "offline.title": "Offline ka",
+  "offline.body": "Walang koneksyon ngayon. Ligtas ang diary at mga review mo; kumonekta ulit at ituloy lang.",
+  "offline.retry": "Subukan ulit",
 };

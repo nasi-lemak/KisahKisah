@@ -355,4 +355,9 @@ export const th: Record<MoreKey, string> = {
   "report.unblock": "เลิกบล็อก",
   "report.block": "🚫 บล็อก",
   "search.didYouMean": "หมายถึง",
+  "pwa.install": "📲 ติดตั้งแอป",
+  "pwa.iosHint": "บน iPhone: แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”",
+  "offline.title": "คุณออฟไลน์อยู่",
+  "offline.body": "ตอนนี้ไม่มีการเชื่อมต่อ ไดอารี่และรีวิวของคุณยังปลอดภัย เชื่อมต่อใหม่แล้วไปต่อได้เลย",
+  "offline.retry": "ลองอีกครั้ง",
 };

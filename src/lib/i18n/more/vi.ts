@@ -355,4 +355,9 @@ export const vi: Record<MoreKey, string> = {
   "report.unblock": "Bỏ chặn",
   "report.block": "🚫 Chặn",
   "search.didYouMean": "Có phải bạn muốn tìm",
+  "pwa.install": "📲 Cài ứng dụng",
+  "pwa.iosHint": "Trên iPhone: chạm Chia sẻ, rồi “Thêm vào MH chính”.",
+  "offline.title": "Bạn đang ngoại tuyến",
+  "offline.body": "Hiện không có kết nối. Nhật ký và review của bạn vẫn an toàn; kết nối lại để tiếp tục.",
+  "offline.retry": "Thử lại",
 };

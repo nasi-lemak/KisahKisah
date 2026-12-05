@@ -83,6 +83,12 @@ Film search (`/films?q=`) uses SQLite full-text search (FTS5), kept in sync by t
 - No results? "Did you mean…" suggests close titles by trigram similarity, which catches typos ("parasyte", "squidgame").
 - Tested with an in-memory database in `tests/search.test.ts`.
 
+## Install as an app
+
+KisahKisah is installable (a PWA): `src/app/manifest.ts` (standalone, theme colour, maskable icon, shortcuts to Log a film, Events and Kedai), `src/app/icon.svg` and `apple-icon.png`, icons in `public/icons`. The footer shows **📲 Install the app** where the browser offers installation, and an "Add to Home Screen" hint on iPhone.
+
+The service worker (`public/sw.js`, production builds only) caches hashed build files, artwork and icons, and shows a translated offline page when there's no connection. It never caches pages, because they can contain a signed-in member's data. Change `VERSION` in `sw.js` to drop old caches.
+
 ## Accessibility
 
 An automated axe-core audit of 20 key pages, on desktop and a phone viewport, reports zero violations (WCAG 2.1 A/AA and best practices). Every page has a single `h1`, labelled landmarks, labelled form controls, and sufficient contrast. Keyboard focus shows a clear ring on every control, a "Skip to content" link appears on the first Tab, and animations respect `prefers-reduced-motion`.
