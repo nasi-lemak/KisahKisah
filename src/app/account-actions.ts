@@ -142,3 +142,12 @@ export async function deleteMyAccount(_: FormState, form: FormData): Promise<For
   if (email) await sendMail({ to: email, subject: "Your KisahKisah account was deleted", text: `Your account and its reviews, diary, catalogues and points have been deleted.\nIf you didn't do this, reply to this email straight away.\n\nTerima kasih for your kisah.\nKisahKisah` });
   redirect("/goodbye");
 }
+
+export async function setMyEmailPref(kind: string, on: boolean): Promise<{ ok?: boolean; error?: string }> {
+  const user = await requireUser("/settings");
+  const { isEmailKind } = await import("@/lib/email-prefs-core");
+  if (!isEmailKind(kind)) return { error: "Unknown email type." };
+  const { setEmailPref } = await import("@/lib/email-prefs");
+  setEmailPref(user.id, kind, !!on);
+  return { ok: true };
+}

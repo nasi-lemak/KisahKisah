@@ -1,6 +1,7 @@
 import "server-only";
 import { all, run } from "./db";
 import { runReminders } from "./reminders";
+import { runDigests } from "./digest";
 import { pruneUniques } from "./analytics";
 
 /** Everything that should happen on a schedule. Idempotent: running twice in a row is harmless. */
@@ -18,6 +19,12 @@ export async function runJobs(): Promise<Record<string, string>> {
     record("reminders", `${r.sent} sent, ${r.emailed} emailed${r.stale ? `, ${r.stale} expired` : ""}`);
   } catch (e) {
     record("reminders", `error: ${(e as Error).message}`);
+  }
+  try {
+    const d = await runDigests();
+    record("digest", `${d.sent} sent`);
+  } catch (e) {
+    record("digest", `error: ${(e as Error).message}`);
   }
   pruneUniques();
   const now = new Date().toISOString();

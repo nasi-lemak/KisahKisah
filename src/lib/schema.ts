@@ -679,3 +679,21 @@ CREATE TABLE IF NOT EXISTS taste_seeds (
   PRIMARY KEY (user_id, film_id)
 );
 `;
+
+/** Server errors, grouped by fingerprint (message + route). No headers, bodies or query strings are stored. */
+export const SCHEMA_V14 = `
+CREATE TABLE IF NOT EXISTS error_log (
+  fingerprint TEXT PRIMARY KEY,
+  message TEXT NOT NULL,
+  stack TEXT NOT NULL DEFAULT '',
+  route TEXT NOT NULL DEFAULT '',
+  kind TEXT NOT NULL DEFAULT '',
+  method TEXT NOT NULL DEFAULT '',
+  digest TEXT,
+  count INTEGER NOT NULL DEFAULT 1,
+  first_seen TEXT NOT NULL DEFAULT (datetime('now')),
+  last_seen TEXT NOT NULL DEFAULT (datetime('now')),
+  resolved_at TEXT
+);
+CREATE INDEX IF NOT EXISTS error_log_recent ON error_log(last_seen DESC);
+`;

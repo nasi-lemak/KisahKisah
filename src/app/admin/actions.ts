@@ -320,3 +320,9 @@ export async function confirmEventDate(_: { error?: string; ok?: string } | unde
   revalidatePath("/", "layout");
   return { ok: `${e.name} ${year}: ${start}, ${days} days. Confirmed.` };
 }
+
+export async function resolveError(fingerprint: string) {
+  await requireStaff();
+  run("UPDATE error_log SET resolved_at = datetime('now') WHERE fingerprint = ?", fingerprint);
+  revalidatePath("/admin/errors");
+}

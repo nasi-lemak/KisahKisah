@@ -3,6 +3,7 @@ import { all, one, run } from "./db";
 import { notify } from "./rewards";
 import { sendMail } from "./mail";
 import { siteUrl } from "./site";
+import { emailPrefs, unsubscribe } from "./email-prefs";
 import { today } from "./events";
 import { parseTarget, reminderDue, type Target } from "./reminders-core";
 
@@ -58,11 +59,13 @@ export async function runReminders(day = today()): Promise<{ sent: number; email
       if (due === "stale" || !info) { stale++; continue; }
       notify(u.user_id, "reminder", "🔔", `Out today: ${info.title}`, "You asked us to remind you. Find a screening, then log it.");
       sent++;
-      if (u.email && u.verified) {
+      if (u.email && u.verified && emailPrefs(u.user_id).reminders) {
+        const unsub = unsubscribe(base, u.user_id, "reminders");
         await sendMail({
           to: u.email,
           subject: `Out today: ${info.title}`,
-          text: `Hi ${u.name},\n\n${info.title} is out today. You asked us to remind you.\n\n${base}${info.url}\n\nPartner-cinema tickets earn KP: ${base}/cinemas\n\nYou're getting this because you tapped "Notify me". It's a one-off.\nKisahKisah`,
+          text: `Hi ${u.name},\n\n${info.title} is out today. You asked us to remind you.\n\n${base}${info.url}\n\nPartner-cinema tickets earn KP: ${base}/cinemas\n\nYou're getting this because you tapped "Notify me". It's a one-off.\nKisahKisah${unsub.footer}`,
+          headers: unsub.headers,
         });
         emailed++;
       }

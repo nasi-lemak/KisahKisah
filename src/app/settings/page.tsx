@@ -8,6 +8,8 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { TwoFactorSettings } from "@/components/TwoFactor";
 import { recoveryCodesLeft, requireStaff2fa } from "@/lib/twofactor";
 import { getLocale, getT } from "@/lib/i18n/server";
+import { EmailPrefsForm } from "@/components/EmailPrefs";
+import { emailPrefs } from "@/lib/email-prefs";
 
 export const metadata = { title: "Settings" };
 
@@ -44,6 +46,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <p className="text-sm text-muted">{t("settings.lost")}</p>
           <button className="btn btn-ghost">{t("settings.signOutAll")}</button>
         </form>
+      </section>
+      <section id="email" className="card scroll-mt-24 space-y-4 p-6">
+        <h2 className="font-display text-xl font-bold">{t("email.title")}</h2>
+        <EmailPrefsForm initial={emailPrefs(user.id)} canReceive={!!(user.email && user.email_verified_at)} />
       </section>
       <section className="card space-y-4 p-6">
         <h2 className="font-display text-xl font-bold">{t("data.title")}</h2>

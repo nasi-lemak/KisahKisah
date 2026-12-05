@@ -49,7 +49,7 @@ Files go under `S3_PREFIX` (default `media/`) and are content-addressed, so they
 
 ## 4. Scheduled jobs
 
-Call `/api/cron` hourly with `Authorization: Bearer $CRON_SECRET` (GET or POST). It sends release-day reminders and clears expired sessions, reset links and rate-limit records. Running it twice is harmless. Options:
+Call `/api/cron` hourly with `Authorization: Bearer $CRON_SECRET` (GET or POST). It sends release-day reminders and weekly digests (members who had something happen that week, 300 per run), and clears expired sessions, reset links and rate-limit records. Running it twice is harmless. Options:
 - GitHub Actions: a `schedule:` workflow with `curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" https://your.site/api/cron`
 - Vercel / Render / Railway cron, or `cron` on the server.
 
@@ -71,6 +71,9 @@ Test a restore before launch. Uploaded artwork on S3/R2 is already off the serve
 - [ ] `TOTP_KEY` set (and kept: changing it invalidates everyone's authenticator setup), `REQUIRE_STAFF_2FA=1`, and every staff member has two-step sign-in on
 - [ ] Demo accounts: start from an empty database (delete the file before first boot, then `ADMIN_USERNAMES` for your staff), or remove the seed in `src/lib/seed.ts`
 - [ ] Email sends (register a test account) and `/admin/outbox` shows "sent"
+- [ ] Unsubscribe works: open the link in a reminder or digest footer and check Settings → Emails
+- [ ] **Admin → Errors → Send a test error** shows up in the list (then mark it resolved)
+- [ ] CI is green on the branch you deploy
 - [ ] `/api/health` is green behind your load balancer
 - [ ] Cron is calling `/api/cron` (admin overview shows recent runs)
 - [ ] Litestream restore tested

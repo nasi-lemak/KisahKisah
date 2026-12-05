@@ -56,3 +56,22 @@ test("anti-spam: links, new accounts, duplicates", () => {
   assert.equal(isNewAccount("2026-12-05 08:00:00", "2026-12-05 09:00:00", now), false, "confirmed email lifts it");
   assert.equal(fingerprint("Buy  CHEAP followers!!!"), fingerprint("buy cheap followers"));
 });
+
+import { parsePrefs, unsubscribeSig, verifyUnsubscribe, digestDue, DEFAULT_PREFS } from "../src/lib/email-prefs-core.ts";
+
+test("email prefs: defaults, parsing, signed unsubscribe, digest cadence", () => {
+  assert.deepEqual(parsePrefs(null), DEFAULT_PREFS);
+  assert.equal(DEFAULT_PREFS.news, false, "marketing needs opt-in");
+  assert.deepEqual(parsePrefs('{"digest":false,"junk":1}'), { reminders: true, digest: false, news: false });
+  assert.deepEqual(parsePrefs("not json"), DEFAULT_PREFS);
+  const sig = unsubscribeSig("s", 7, "digest");
+  assert.equal(verifyUnsubscribe("s", 7, "digest", sig), true);
+  assert.equal(verifyUnsubscribe("s", 8, "digest", sig), false, "another member");
+  assert.equal(verifyUnsubscribe("s", 7, "reminders", sig), false, "another kind");
+  assert.equal(verifyUnsubscribe("s", 7, "digest", "short"), false);
+  const now = Date.parse("2026-12-05T12:00:00Z");
+  assert.equal(digestDue(null, now, 3), true);
+  assert.equal(digestDue(null, now, 0), false, "nothing to say, no email");
+  assert.equal(digestDue("2026-12-01 12:00:00", now, 3), false, "sent 4 days ago");
+  assert.equal(digestDue("2026-11-28 12:00:00", now, 3), true);
+});

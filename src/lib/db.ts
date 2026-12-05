@@ -2,7 +2,7 @@ import "server-only";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { SCHEMA, SCHEMA_NOTIFICATIONS, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_INDEXES } from "./schema";
+import { SCHEMA, SCHEMA_NOTIFICATIONS, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_INDEXES } from "./schema";
 import { syncCustomItems } from "./custom-items";
 import { CATALOG } from "./catalog";
 import { STARTER_ITEMS } from "./shop";
@@ -35,6 +35,7 @@ export function db(): DatabaseSync {
   d.exec(SCHEMA_V11);
   d.exec(SCHEMA_V12);
   d.exec(SCHEMA_V13);
+  d.exec(SCHEMA_V14);
   // Seed exactly once, even if several build workers open the file together.
   let seeded = false;
   d.exec("BEGIN IMMEDIATE");
@@ -115,6 +116,8 @@ function migrate(d: DatabaseSync) {
   addColumn(d, "users", "deleted_at", "TEXT");
   addColumn(d, "users", "fav_genres", "TEXT NOT NULL DEFAULT ''");
   addColumn(d, "users", "onboarded_at", "TEXT");
+  addColumn(d, "users", "email_prefs", "TEXT NOT NULL DEFAULT '{}'");
+  addColumn(d, "users", "digest_sent_at", "TEXT");
   for (const t of ["reviews", "comments", "lists"]) {
     addColumn(d, t, "hidden_at", "TEXT");
     addColumn(d, t, "hidden_reason", "TEXT");

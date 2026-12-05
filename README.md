@@ -47,6 +47,7 @@ Existing databases are migrated automatically, and new catalogue titles are adde
 ```bash
 npm test             # unit tests (platform links, cinema points, signatures, ticket codes, achievements)
 npm run lint         # TypeScript type-check
+npm run build && npm run test:e2e   # browser tests: each suite boots the built app on its own fresh database
 npm run build && npm start
 npm run db:reset     # wipe the local DB; it re-seeds on next start
 OMDB_API_KEY=… TMDB_API_KEY=… npm run scores:sync   # pull IMDb/RT/Metacritic/TMDB scores (add -- --dry-run first)
@@ -63,7 +64,8 @@ Copy `.env.example` to `.env.local`:
 | `TMDB_API_KEY` | TMDB v3 key or v4 read token. Turns on real posters, runtimes, episodes and cast, **Admin → Catalogue**, and "add a missing title" from film search. Also used by `npm run scores:sync`. |
 | `OMDB_API_KEY` | Optional, for `npm run scores:sync`. Respect each provider's terms. |
 | `RESEND_API_KEY`, `MAIL_FROM` | Email delivery (verification, password resets, reminders). Without them, mail lands in the dev outbox at **Admin → Outbox**. |
-| `CRON_SECRET` | Turns on `/api/cron`. Call it hourly with `Authorization: Bearer <secret>` (GET or POST) to send release reminders and clean up expired sessions and links. Staff can also press **Run now** on the admin overview. |
+| `CRON_SECRET` | Turns on `/api/cron`. Call it hourly with `Authorization: Bearer <secret>` (GET or POST) to send release reminders and weekly digests and clean up expired sessions and links. Staff can also press **Run now** on the admin overview. |
+| `UNSUBSCRIBE_SECRET` | Signs the one-click unsubscribe links in emails. Defaults to one derived from `CINEMA_WEBHOOK_SECRET`; changing it breaks links in emails already sent. |
 | `BILLING_NAME`, `BILLING_ADDRESS`, `BILLING_TAX_ID`, `BILLING_EMAIL`, `BILLING_BANK` | Your company details and bank instructions, printed on order forms and invoices. |
 | `TOTP_KEY`, `REQUIRE_STAFF_2FA=1` | Encrypts authenticator secrets at rest (set a long random value), and makes two-step sign-in mandatory for staff. |
 | `TRUST_PROXY=1` | Set only behind a proxy you control, so `X-Forwarded-For` can be used for per-IP rate limits. Without it, per-IP limits are skipped and per-account limits still apply. |
@@ -129,6 +131,26 @@ Translated now: everything members see. That covers navigation, menus, footer, h
 - **Suspended** members are signed out, can't sign in (they see the reason) or post, and their reviews and comments disappear for everyone else.
 - **Block** from any profile: you stop seeing each other's reviews and comments, they can't comment on your reviews, and follows end both ways.
 - Hidden content stays visible to its author (with a notice) and to staff.
+
+## Emails
+
+Settings → **Emails** has a switch per type, saved as you click:
+- **Release-day reminders** (on): for titles you tapped "Notify me" on.
+- **Weekly digest** (on): new followers, comments, stickers, saves and achievements from the past 7 days, three picks from "For you" and events on in your country. Sent only in weeks with something new, at most once every 6½ days, in batches of 300 per cron run.
+- **News and offers** (off until a member opts in).
+
+Sign-in links, password resets and security alerts always go out. Every optional email has an unsubscribe link in its footer (a signed link that works without signing in and asks for one click, since link scanners open links) and `List-Unsubscribe` / `List-Unsubscribe-Post` headers, so Gmail and Apple Mail show their own one-click unsubscribe button (RFC 8058).
+
+## Operations
+
+- **Admin → Metrics:** members, active today / this week / this month (anyone who logged, reviewed or commented), how many members who joined 8–37 days ago came back after their first day, open reports and server errors, plus 30-day charts of sign-ups, active members, logs, reviews, comments and reports. Every chart has a table view.
+- **Admin → Errors:** every server error (page, route handler or server action) is recorded through Next.js `onRequestError`, grouped by message and route with a count, first and last seen, and the stack trace with server paths stripped. Members see a generic error page whose digest matches the one listed here. No request bodies, headers or query strings are stored. Mark an error resolved; if it happens again it reopens. **Send a test error** checks reporting works on a new deployment. Redirects and not-found pages are not errors.
+
+## Tests & CI
+
+- `npm test`: unit tests (node:test, no server).
+- `npm run test:e2e`: browser tests in `e2e/` (Playwright, Chromium). Each file starts `next start` on a free port with a fresh database, so run `npm run build` first. `e2e/harness.mjs` has the helpers: sign in, run SQL against the test database, and mock TMDB and S3 servers.
+- `.github/workflows/ci.yml` runs type-check, unit tests, the build and the browser tests on every push and pull request.
 
 ## Your data
 
