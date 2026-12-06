@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RichText } from "@/components/RichText";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
@@ -90,7 +91,7 @@ export default async function ReviewPage({ params }: { params: Params }) {
         </div>
 
         <div className="mt-6 whitespace-pre-line text-[1.05rem] leading-relaxed">
-          {r.spoiler ? <SpoilerText>{r.body}</SpoilerText> : r.body}
+          {r.spoiler ? <SpoilerText><RichText text={r.body} /></SpoilerText> : <RichText text={r.body} />}
         </div>
 
         <div className="mt-5">
@@ -136,7 +137,7 @@ export default async function ReviewPage({ params }: { params: Params }) {
                 <span className="text-xs text-muted">{timeAgo(c.created_at)}</span>
                 {c.user_id !== user?.id && <span className="float-right"><ReportButton type="comment" id={c.id} signedIn={!!user} /></span>}
               </div>
-              <p className="mt-0.5 whitespace-pre-line text-sm">{c.body}</p>
+              <p className="mt-0.5 whitespace-pre-line text-sm"><RichText text={c.body} /></p>
             </div>
           </div>
         ))}

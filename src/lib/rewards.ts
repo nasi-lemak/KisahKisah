@@ -18,8 +18,9 @@ export const POINTS = {
   commentsPerDay: 5,
 } as const;
 
-export function notify(userId: number, kind: string, icon: string, title: string, body = "") {
-  run("INSERT INTO notifications (user_id, kind, icon, title, body) VALUES (?,?,?,?,?)", userId, kind, icon, title, body);
+/** In-app notification (toast + inbox). `url` is where tapping it in the inbox goes. */
+export function notify(userId: number, kind: string, icon: string, title: string, body = "", url: string | null = null) {
+  run("INSERT INTO notifications (user_id, kind, icon, title, body, url) VALUES (?,?,?,?,?,?)", userId, kind, icon, title, body, url);
 }
 
 /**
@@ -47,7 +48,7 @@ export function grantItem(userId: number, itemId: string, source: string): boole
 
 export function computeStats(userId: number): Stats {
   const logged = all<{ slug: string; country: string; year: number; genres: string; kind: string }>(
-    "SELECT DISTINCT f.slug, f.country, f.year, f.genres, f.kind FROM logs l JOIN films f ON f.id = l.film_id WHERE l.user_id = ?",
+    "SELECT DISTINCT f.slug, f.country, f.year, f.genres, f.kind FROM logs l JOIN films f ON f.id = l.film_id WHERE l.user_id = ? AND l.source IS NULL",
     userId,
   );
   const byCountry: Record<string, number> = {};
@@ -66,11 +67,11 @@ export function computeStats(userId: number): Stats {
     byCountry,
     seaHorror,
     decades: decades.size,
-    rewatches: n("SELECT COUNT(*) n FROM logs WHERE user_id = ? AND rewatch = 1", userId),
-    fiveStars: n("SELECT COUNT(DISTINCT film_id) n FROM logs WHERE user_id = ? AND rating = 5", userId),
-    midnightLogs: n("SELECT COUNT(*) n FROM logs WHERE user_id = ? AND local_hour BETWEEN 0 AND 3", userId),
-    reviews: n("SELECT COUNT(*) n FROM reviews WHERE user_id = ?", userId),
-    longestReview: n("SELECT COALESCE(MAX(LENGTH(body)),0) n FROM reviews WHERE user_id = ?", userId),
+    rewatches: n("SELECT COUNT(*) n FROM logs WHERE user_id = ? AND source IS NULL AND rewatch = 1", userId),
+    fiveStars: n("SELECT COUNT(DISTINCT film_id) n FROM logs WHERE user_id = ? AND source IS NULL AND rating = 5", userId),
+    midnightLogs: n("SELECT COUNT(*) n FROM logs WHERE user_id = ? AND source IS NULL AND local_hour BETWEEN 0 AND 3", userId),
+    reviews: n("SELECT COUNT(*) n FROM reviews WHERE user_id = ? AND source IS NULL", userId),
+    longestReview: n("SELECT COALESCE(MAX(LENGTH(body)),0) n FROM reviews WHERE user_id = ? AND source IS NULL", userId),
     likesReceived: n("SELECT COUNT(*) n FROM review_likes rl JOIN reviews r ON r.id = rl.review_id WHERE r.user_id = ?", userId),
     bigLists: n("SELECT COUNT(*) n FROM lists l WHERE l.user_id = ? AND (SELECT COUNT(*) FROM list_items i WHERE i.list_id = l.id) >= 5", userId),
     cinemaVisits: n("SELECT COUNT(*) n FROM cinema_purchases WHERE user_id = ?", userId),
@@ -113,7 +114,7 @@ export function unlock(userId: number, achievementId: string): boolean {
     award(userId, a.points, "achievement", a.id, `Achievement: ${a.name}`, { silent: true });
     const reward = a.reward && ITEM_BY_ID[a.reward];
     if (reward) grantItem(userId, reward.id, `achievement:${a.id}`);
-    notify(userId, "achievement", a.icon, `Achievement unlocked: ${a.name}`, `+${a.points} KP${reward ? ` · New ${reward.type}: ${reward.name}` : ""}`);
+    notify(userId, "achievement", a.icon, `Achievement unlocked: ${a.name}`, `+${a.points} KP${reward ? ` · New ${reward.type}: ${reward.name}` : ""}`, "/achievements");
     return true;
   });
 }

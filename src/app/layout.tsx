@@ -4,7 +4,7 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { currentUser } from "@/lib/auth";
-import { unseenNotifications } from "@/lib/queries";
+import { unreadCount, unseenNotifications } from "@/lib/queries";
 import { Avatar, KP } from "@/components/ui";
 import { Toaster } from "@/components/Toaster";
 import { EasterEggs, LogoEgg } from "@/components/EasterEggs";
@@ -45,6 +45,7 @@ const NAV = [
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   const notes = user ? unseenNotifications(user.id) : [];
+  const unread = user ? unreadCount(user.id) : 0;
   const theme = user?.theme_item ? ITEM_BY_ID[user.theme_item]?.value : undefined;
   const live = activeEvents(undefined, await audience());
   const custom = syncCustomItems();
@@ -80,6 +81,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div className="ml-auto flex items-center gap-3 sm:ml-0">
                 <Link href="/kedai" className="hidden sm:block" title={t("kp.title")}>
                   <KP n={user.points} className="text-sm" />
+                </Link>
+                <Link
+                  href="/notifications"
+                  className="relative grid h-9 w-9 place-items-center rounded-full text-lg hover:bg-raised"
+                  aria-label={unread ? t("notif.bell", { n: unread >= 100 ? "99+" : unread }) : t("notif.title")}
+                >
+                  <span aria-hidden>🔔</span>
+                  {unread > 0 && (
+                    <span aria-hidden className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-chili px-1 text-center text-[10px] font-bold leading-[18px] text-white">
+                      {unread >= 100 ? "99+" : unread}
+                    </span>
+                  )}
                 </Link>
                 <details className="relative">
                   <summary className="flex cursor-pointer list-none items-center">

@@ -104,6 +104,6 @@ function applyCampaignBonus(userId: number, filmId: number, purchaseId: number, 
     item = c.ticket_item;
   }
   run("INSERT INTO campaign_ticket_bonuses (campaign_id, user_id, purchase_id, chain_id, points, item_id) VALUES (?,?,?,?,?,?)", c.id, userId, purchaseId, chainId, points, item);
-  notify(userId, "campaign", "🎬", `${c.title} ticket bonus`, `+${points} KP${item ? ` and ${ITEM_BY_ID[item].name}` : ""} for seeing it at a partner cinema.`);
+  notify(userId, "campaign", "🎬", `${c.title} ticket bonus`, `+${points} KP${item ? ` and ${ITEM_BY_ID[item].name}` : ""} for seeing it at a partner cinema.`, "/cinemas");
   return { campaign: c.title, points, item: item ? ITEM_BY_ID[item].name : null };
 }

@@ -57,7 +57,7 @@ export async function runReminders(day = today()): Promise<{ sent: number; email
       const claimed = run("UPDATE reminders SET sent_at = datetime('now') WHERE user_id = ? AND target = ? AND sent_at IS NULL", u.user_id, target);
       if (Number(claimed.changes) !== 1) continue;
       if (due === "stale" || !info) { stale++; continue; }
-      notify(u.user_id, "reminder", "🔔", `Out today: ${info.title}`, "You asked us to remind you. Find a screening, then log it.");
+      notify(u.user_id, "reminder", "🔔", `Out today: ${info.title}`, "You asked us to remind you. Find a screening, then log it.", info.url);
       sent++;
       if (u.email && u.verified && emailPrefs(u.user_id).reminders) {
         const unsub = unsubscribe(base, u.user_id, "reminders");

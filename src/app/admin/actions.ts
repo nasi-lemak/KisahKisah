@@ -165,7 +165,7 @@ export async function scheduleCampaign(_: { error?: string; ok?: string } | unde
   if (failing.length) return { error: `Not ready: ${failing.map((f) => f.label.toLowerCase()).join("; ")}.` };
   run("UPDATE custom_items SET status = 'live', event = ?, published_at = COALESCE(published_at, datetime('now')) WHERE campaign_id = ? AND status = 'approved'", campaignEventId(id), id);
   run("UPDATE campaigns SET status = 'scheduled', updated_at = datetime('now') WHERE id = ?", id);
-  for (const m of orgMembers(c.org_id)) notify(m.id, "campaign", "📅", `${c.title} is scheduled`, `Live from ${starts} to ${ends}.`);
+  for (const m of orgMembers(c.org_id)) notify(m.id, "campaign", "📅", `${c.title} is scheduled`, `Live from ${starts} to ${ends}.`, `/partner/campaigns/${id}`);
   syncCustomItems();
   revalidatePath("/", "layout");
   return { ok: `Scheduled: live ${starts} → ${ends}.` };
@@ -185,7 +185,7 @@ export async function returnCampaign(id: number, note: string) {
 export async function reviewArtist(userId: number, decision: "approved" | "rejected") {
   const staff = await requireStaff();
   run("UPDATE artist_profiles SET status = ?, reviewed_by = ?, reviewed_at = datetime('now') WHERE user_id = ?", decision, staff.id, userId);
-  notify(userId, "artist", decision === "approved" ? "🎨" : "📭", decision === "approved" ? "You're in! Welcome to the KisahKisah artist programme" : "Your artist application wasn't accepted this time", decision === "approved" ? "Open briefs are waiting for you." : "");
+  notify(userId, "artist", decision === "approved" ? "🎨" : "📭", decision === "approved" ? "You're in! Welcome to the KisahKisah artist programme" : "Your artist application wasn't accepted this time", decision === "approved" ? "Open briefs are waiting for you." : "", decision === "approved" ? "/artists/briefs" : null);
   revalidatePath("/admin/artists");
 }
 

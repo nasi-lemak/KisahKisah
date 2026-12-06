@@ -33,6 +33,15 @@ export async function searchTmdb(query: string): Promise<SearchHit[]> {
   return mapSearch(data.results ?? []);
 }
 
+/** IMDb id → the TMDB title (film or series), via /find. */
+export async function findByImdb(imdbId: string): Promise<{ kind: Kind; tmdb_id: number } | null> {
+  if (!/^tt\d+$/.test(imdbId)) return null;
+  const data = await tmdb(`/find/${imdbId}`, { external_source: "imdb_id" });
+  if (data.movie_results?.[0]?.id) return { kind: "film", tmdb_id: data.movie_results[0].id };
+  if (data.tv_results?.[0]?.id) return { kind: "series", tmdb_id: data.tv_results[0].id };
+  return null;
+}
+
 const known = (c: string) => !!COUNTRY_BY_CODE[c];
 
 export async function fetchTitle(kind: Kind, id: number): Promise<ImportedTitle> {

@@ -151,3 +151,13 @@ export async function setMyEmailPref(kind: string, on: boolean): Promise<{ ok?: 
   setEmailPref(user.id, kind, !!on);
   return { ok: true };
 }
+
+/** Inbox opened: everything up to `upTo` is read (never moves backwards). Shown toasts stop too. */
+export async function markNotificationsRead(upTo: number): Promise<void> {
+  const user = await requireUser("/notifications");
+  const id = Math.floor(Number(upTo));
+  if (!Number.isFinite(id) || id <= 0) return;
+  run("UPDATE users SET notif_read_id = MAX(notif_read_id, ?) WHERE id = ?", id, user.id);
+  run("UPDATE notifications SET seen = 1 WHERE user_id = ? AND id <= ? AND seen = 0", user.id, id);
+  revalidatePath("/", "layout");
+}

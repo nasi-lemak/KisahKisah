@@ -403,3 +403,19 @@ export function filmsBySlugs(slugs: string[]): Film[] {
   const rows = all<Film>(`SELECT * FROM films WHERE slug IN (${slugs.map(() => "?").join(",")})`, ...slugs);
   return slugs.map((s) => rows.find((r) => r.slug === s)).filter((f): f is Film => !!f);
 }
+
+/** Inbox: notifications newer than the member's read marker. Capped so a huge backlog stays cheap. */
+export function unreadCount(userId: number): number {
+  return one<{ n: number }>(
+    "SELECT COUNT(*) n FROM (SELECT 1 FROM notifications WHERE user_id = ? AND id > (SELECT notif_read_id FROM users WHERE id = ?) LIMIT 100)", userId, userId,
+  )?.n ?? 0;
+}
+
+export type InboxItem = { id: number; kind: string; icon: string; title: string; body: string; url: string | null; created_at: string };
+
+export function inbox(userId: number, before: number | null, limit = 40): InboxItem[] {
+  return all<InboxItem>(
+    `SELECT id, kind, icon, title, body, url, created_at FROM notifications WHERE user_id = ? ${before ? "AND id < ?" : ""} ORDER BY id DESC LIMIT ?`,
+    ...(before ? [userId, before, limit] : [userId, limit]),
+  );
+}

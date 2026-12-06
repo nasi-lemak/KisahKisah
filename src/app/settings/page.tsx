@@ -57,6 +57,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <p className="text-muted">{t("data.copy")}</p>
           <a href="/api/me/export" className="btn btn-ghost" download>{t("data.download")}</a>
         </div>
+        <div className="space-y-2 rounded-xl border border-line p-3 text-sm">
+          <Link href="/settings/import" className="font-semibold text-saffron">{t("import.settingsLink")} →</Link>
+          <p className="text-muted">{t("import.exportNote")}</p>
+          <div className="flex flex-wrap gap-2">
+            <a href="/api/me/export/letterboxd?what=diary" className="chip" download>⬇ {t("import.exportDiary")}</a>
+            <a href="/api/me/export/letterboxd?what=watchlist" className="chip" download>⬇ {t("import.exportWatchlist")}</a>
+          </div>
+        </div>
         <details className="rounded-xl border border-chili/30 p-3">
           <summary className="cursor-pointer text-sm font-semibold text-red-300">{t("data.delete")}</summary>
           <div className="mt-3"><DeleteAccountForm username={user.username} twoFactor={!!user.totp_enabled_at} /></div>

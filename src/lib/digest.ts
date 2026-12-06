@@ -8,7 +8,7 @@ import { emailPrefs, unsubscribe } from "./email-prefs";
 import { digestDue } from "./email-prefs-core";
 
 /** Notification kinds worth a weekly recap. Account, security and staff notices are excluded. */
-const DIGEST_KINDS = ["follow", "comment", "sticker", "list", "review", "achievement", "points", "cinema", "campaign"];
+const DIGEST_KINDS = ["follow", "comment", "mention", "sticker", "list", "review", "achievement", "points", "cinema", "campaign"];
 
 type Member = { id: number; email: string; name: string; country: string | null; sent: string | null };
 

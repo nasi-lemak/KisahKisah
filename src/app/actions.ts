@@ -1,5 +1,6 @@
 "use server";
 
+import { notifyMentions } from "@/lib/mentions";
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -64,8 +65,8 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
     const uid = Number(r.lastInsertRowid);
     for (const it of STARTER_ITEMS) grantItem(uid, it, "starter");
     award(uid, POINTS.welcome, "welcome", "welcome", "Selamat datang! Welcome bonus", { silent: true });
-    notify(uid, "welcome", "🎉", "Selamat datang ke KisahKisah!", `Here's ${POINTS.welcome} KP to spend in the Kedai.`);
-    notify(uid, "verify", "📧", "Confirm your email", `We sent a link to ${email}. Confirming lets you reset your password and get release reminders. Resend it from Settings.`);
+    notify(uid, "welcome", "🎉", "Selamat datang ke KisahKisah!", `Here's ${POINTS.welcome} KP to spend in the Kedai.`, "/kedai");
+    notify(uid, "verify", "📧", "Confirm your email", `We sent a link to ${email}. Confirming lets you reset your password and get release reminders. Resend it from Settings.`, "/settings");
     return uid;
   });
   await sendVerification(id, email, displayName);
@@ -175,6 +176,7 @@ export async function logFilm(_: FormState, form: FormData): Promise<FormState> 
       if (used < e.bonus!.maxLogs) award(user.id, e.bonus!.points, "event", `${key}#film:${film.id}`, `${e.icon} ${e.name} bonus: ${film.title}`);
     }
   });
+  if (reviewId && body) notifyMentions(user, body, `in a review of ${film.title}`, `/review/${reviewId}`);
   checkAchievements(user.id);
   refresh();
   redirect(reviewId ? `/review/${reviewId}` : `/film/${film.slug}?logged=1`);
@@ -222,7 +224,8 @@ export async function addComment(_: FormState, form: FormData): Promise<FormStat
   if (todays < POINTS.commentsPerDay && r.user_id !== user.id) {
     award(user.id, POINTS.comment, "comment", String(c.lastInsertRowid), "Joined the conversation", { silent: true });
   }
-  if (r.user_id !== user.id) notify(r.user_id, "comment", "💬", `${user.display_name} commented on your review`, body.slice(0, 80));
+  if (r.user_id !== user.id) notify(r.user_id, "comment", "💬", `${user.display_name} commented on your review`, body.slice(0, 80), `/review/${reviewId}#comments`);
+  notifyMentions(user, body, "in a comment", `/review/${reviewId}#comments`, [r.user_id]);
   refresh();
   return { ok: "Posted!" };
 }
@@ -260,7 +263,7 @@ export async function toggleFollow(userId: number) {
   if (!target || blockedBetween(user.id, userId)) return;
   if (run("DELETE FROM follows WHERE follower_id = ? AND followee_id = ?", user.id, userId).changes === 0) {
     run("INSERT INTO follows (follower_id, followee_id) VALUES (?,?)", user.id, userId);
-    notify(userId, "follow", "👋", `${user.display_name} followed you`);
+    notify(userId, "follow", "👋", `${user.display_name} followed you`, "", `/u/${user.username}`);
     checkAchievements(user.id);
   }
   refresh();
@@ -354,7 +357,7 @@ export async function toggleSaveList(listId: number) {
   if (!l || l.user_id === user.id) return;
   if (run("DELETE FROM list_saves WHERE list_id = ? AND user_id = ?", listId, user.id).changes === 0) {
     run("INSERT INTO list_saves (list_id, user_id) VALUES (?,?)", listId, user.id);
-    notify(l.user_id, "list", "📌", `${user.display_name} saved your catalogue`, l.title);
+    notify(l.user_id, "list", "📌", `${user.display_name} saved your catalogue`, l.title, `/lists/${listId}`);
     checkAchievements(l.user_id);
   }
   refresh();
@@ -390,7 +393,7 @@ export async function inviteCollaborator(_: FormState, form: FormData): Promise<
   if (who.id === user.id) return { error: "You already own this one!" };
   run("INSERT OR IGNORE INTO list_collaborators (list_id, user_id) VALUES (?,?)", id, who.id);
   run("UPDATE lists SET collaborative = 1 WHERE id = ?", id);
-  notify(who.id, "list", "🤝", `${user.display_name} invited you to a catalogue`, `You can now add titles to “${l.title}”.`);
+  notify(who.id, "list", "🤝", `${user.display_name} invited you to a catalogue`, `You can now add titles to “${l.title}”.`, `/lists/${id}`);
   refresh();
   return { ok: `${who.display_name} can now add titles.` };
 }
@@ -589,7 +592,7 @@ export async function stickReview(reviewId: number, stickerId: string) {
       "INSERT INTO review_stickers (review_id, user_id, sticker_id) VALUES (?,?,?) ON CONFLICT(review_id, user_id) DO UPDATE SET sticker_id = excluded.sticker_id",
       reviewId, user.id, stickerId,
     );
-    if (!current && r.user_id !== user.id) notify(r.user_id, "sticker", "🏷️", `${user.display_name} stuck a sticker on your review`, `${item.name} on ${r.film_title}`);
+    if (!current && r.user_id !== user.id) notify(r.user_id, "sticker", "🏷️", `${user.display_name} stuck a sticker on your review`, `${item.name} on ${r.film_title}`, `/review/${reviewId}`);
     checkAchievements(user.id);
   }
   refresh();

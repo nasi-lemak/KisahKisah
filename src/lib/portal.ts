@@ -169,7 +169,7 @@ export function itemVersions(itemId: string): { id: number; asset_key: string | 
 }
 
 export function notifyStaff(icon: string, title: string, body = "") {
-  for (const s of all<{ id: number }>("SELECT id FROM users WHERE role IN ('admin', 'staff')")) notify(s.id, "staff", icon, title, body);
+  for (const s of all<{ id: number }>("SELECT id FROM users WHERE role IN ('admin', 'staff')")) notify(s.id, "staff", icon, title, body, "/admin");
 }
 
 /** Who should hear about a change to this item (the people on its campaign or brief). */

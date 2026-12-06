@@ -93,11 +93,11 @@ export async function openBrowser() {
 export const today = () => new Date().toISOString().slice(0, 10);
 export const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
-/** A tiny TMDB stand-in: search, movie details. Accepts api_key=test-key. */
+/** A tiny TMDB stand-in: search, find by IMDb id, movie details. Accepts api_key=test-key. */
 export async function startTmdbMock() {
   const movie = JSON.parse(readFileSync(path.join(ROOT, "tests", "fixtures", "tmdb-movie.json"), "utf8"));
   const wailing = {
-    id: 293670, title: "The Wailing", original_title: "곡성", release_date: "2016-05-12", runtime: 156,
+    id: 293670, imdb_id: "tt5215952", title: "The Wailing", original_title: "곡성", release_date: "2016-05-12", runtime: 156,
     overview: "A stranger arrives in a little village and soon after a mysterious sickness starts spreading.", poster_path: "/wailing.jpg",
     genres: [{ name: "Horror" }, { name: "Mystery" }, { name: "Thriller" }], origin_country: ["KR"], production_countries: [{ iso_3166_1: "KR" }],
     credits: { cast: [{ name: "Kwak Do-won" }, { name: "Hwang Jung-min" }, { name: "Jun Kunimura" }], crew: [{ job: "Director", name: "Na Hong-jin" }] },
@@ -112,6 +112,8 @@ export async function startTmdbMock() {
       return send(200, { results: Object.values(movies).filter((m) => m.title.toLowerCase().includes(q) || m.original_title.includes(q))
         .map((m) => ({ id: m.id, media_type: "movie", title: m.title, original_title: m.original_title, release_date: m.release_date, poster_path: m.poster_path, overview: m.overview, origin_country: m.origin_country })) });
     }
+    const fm = u.pathname.match(/^\/find\/(tt\d+)$/);
+    if (fm) return send(200, { movie_results: Object.values(movies).filter((m) => m.imdb_id === fm[1]).map((m) => ({ id: m.id })), tv_results: [] });
     const mm = u.pathname.match(/^\/movie\/(\d+)$/);
     if (mm && movies[mm[1]]) return send(200, movies[mm[1]]);
     send(404, {});

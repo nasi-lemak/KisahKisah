@@ -132,11 +132,28 @@ Translated now: everything members see. That covers navigation, menus, footer, h
 - **Block** from any profile: you stop seeing each other's reviews and comments, they can't comment on your reviews, and follows end both ways.
 - Hidden content stays visible to its author (with a notice) and to staff.
 
+## Import & export (Letterboxd, IMDb)
+
+Settings → Your data → **Import from Letterboxd or IMDb**:
+- Upload the Letterboxd export ZIP as downloaded (Settings → Data → Export your data), or Letterboxd / IMDb CSVs. Several files can go in one upload. Up to 25 MB and 20,000 entries.
+- Diary entries keep their watched dates, ratings, rewatches and likes. Reviews attach to the diary entry with the same date and keep their original date, so they don't flood today's feeds. Their light HTML is converted to plain text. Ratings, likes and "watched" titles without a diary entry become one entry on the date they were marked. The watchlist is imported too. IMDb ratings (out of 10) become half-stars.
+- Titles are matched against the catalogue by folded title or original title and year (one year either side only when that's unambiguous), or by IMDb id. With `TMDB_API_KEY` set, **Find more on TMDB** looks up the rest in batches of 12 and adds them to the catalogue. Nothing is written until the member presses **Import**, and importing the same file twice adds nothing.
+- Imported entries count for the diary, passport, Rewind and stats, but not for Kisah Points or achievements (`logs.source` / `reviews.source` mark them), so fake exports can't farm rewards. For accounts not yet allowed to post links, links in imported reviews are removed.
+- Unfinished imports are deleted after 7 days. Once an import is done, its stored copy of the export is cleared.
+
+**Export:** Settings → Your data also has the diary (with reviews) and the watchlist as CSVs in Letterboxd's import format (`Title, Year, tmdbID, imdbID, Rating, WatchedDate, Rewatch, Review`). The full JSON export is still there too.
+
+## Notifications & mentions
+
+- The 🔔 in the header shows unread notifications. **/notifications** keeps the history, grouped by day with times in the reader's timezone, and each item links to what it's about. Opening it marks everything shown as read. Pop-up toasts still appear for new ones. Notifications older than 180 days are pruned.
+- **@username** in a review or comment notifies that member (up to 5 per post; not yourself, not across a block, and the review's author gets the comment notice instead) and links to their profile.
+- Notification text is written in English when it's created; translating it per reader is a known gap.
+
 ## Emails
 
 Settings → **Emails** has a switch per type, saved as you click:
 - **Release-day reminders** (on): for titles you tapped "Notify me" on.
-- **Weekly digest** (on): new followers, comments, stickers, saves and achievements from the past 7 days, three picks from "For you" and events on in your country. Sent only in weeks with something new, at most once every 6½ days, in batches of 300 per cron run.
+- **Weekly digest** (on): new followers, comments, mentions, stickers, saves and achievements from the past 7 days, three picks from "For you" and events on in your country. Sent only in weeks with something new, at most once every 6½ days, in batches of 300 per cron run.
 - **News and offers** (off until a member opts in).
 
 Sign-in links, password resets and security alerts always go out. Every optional email has an unsubscribe link in its footer (a signed link that works without signing in and asks for one click, since link scanners open links) and `List-Unsubscribe` / `List-Unsubscribe-Post` headers, so Gmail and Apple Mail show their own one-click unsubscribe button (RFC 8058).

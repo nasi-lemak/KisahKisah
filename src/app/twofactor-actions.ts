@@ -33,7 +33,7 @@ export async function verifySignIn(_: FormState, form: FormData): Promise<FormSt
   if (!userId) return { error: "This sign-in has expired. Enter your password again." };
   if (viaRecovery) {
     const left = recoveryCodesLeft(userId);
-    notify(userId, "security", "🔑", "A recovery code was used to sign in", `${left} left. If this wasn't you, change your password now.`);
+    notify(userId, "security", "🔑", "A recovery code was used to sign in", `${left} left. If this wasn't you, change your password now.`, "/settings#two-step");
   }
   await createSession(userId);
   redirect(safeNext(String(form.get("next") ?? "/")));

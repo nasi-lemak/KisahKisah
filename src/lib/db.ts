@@ -2,7 +2,7 @@ import "server-only";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { SCHEMA, SCHEMA_NOTIFICATIONS, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_INDEXES } from "./schema";
+import { SCHEMA, SCHEMA_NOTIFICATIONS, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_INDEXES } from "./schema";
 import { syncCustomItems } from "./custom-items";
 import { CATALOG } from "./catalog";
 import { STARTER_ITEMS } from "./shop";
@@ -36,6 +36,7 @@ export function db(): DatabaseSync {
   d.exec(SCHEMA_V12);
   d.exec(SCHEMA_V13);
   d.exec(SCHEMA_V14);
+  d.exec(SCHEMA_V15);
   // Seed exactly once, even if several build workers open the file together.
   let seeded = false;
   d.exec("BEGIN IMMEDIATE");
@@ -65,6 +66,7 @@ export function db(): DatabaseSync {
     // Give the demo community the achievements their history has earned, quietly.
     for (const { id } of d.prepare("SELECT id FROM users").all() as { id: number }[]) checkAchievements(id);
     d.exec("UPDATE notifications SET seen = 1");
+    d.exec("UPDATE users SET notif_read_id = COALESCE((SELECT MAX(id) FROM notifications n WHERE n.user_id = users.id), 0)");
   }
   return d;
 }
@@ -118,6 +120,11 @@ function migrate(d: DatabaseSync) {
   addColumn(d, "users", "onboarded_at", "TEXT");
   addColumn(d, "users", "email_prefs", "TEXT NOT NULL DEFAULT '{}'");
   addColumn(d, "users", "digest_sent_at", "TEXT");
+  addColumn(d, "users", "notif_read_id", "INTEGER NOT NULL DEFAULT 0"); // inbox: everything up to this id has been read
+  addColumn(d, "notifications", "url", "TEXT");
+  // Imported diary entries and reviews ('letterboxd' / 'imdb') count for the diary, passport and Rewind, not for KP or achievements.
+  addColumn(d, "logs", "source", "TEXT");
+  addColumn(d, "reviews", "source", "TEXT");
   for (const t of ["reviews", "comments", "lists"]) {
     addColumn(d, t, "hidden_at", "TEXT");
     addColumn(d, t, "hidden_reason", "TEXT");

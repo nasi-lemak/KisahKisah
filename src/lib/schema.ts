@@ -697,3 +697,30 @@ CREATE TABLE IF NOT EXISTS error_log (
 );
 CREATE INDEX IF NOT EXISTS error_log_recent ON error_log(last_seen DESC);
 `;
+
+export const SCHEMA_V15 = `
+-- Letterboxd / IMDb imports: the parsed plan waits here while titles are matched, then is applied.
+CREATE TABLE IF NOT EXISTS import_jobs (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  source TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'review',   -- review | done
+  result TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  done_at TEXT
+);
+CREATE INDEX IF NOT EXISTS import_jobs_user ON import_jobs(user_id, id DESC);
+CREATE TABLE IF NOT EXISTS import_titles (
+  job_id INTEGER NOT NULL REFERENCES import_jobs(id) ON DELETE CASCADE,
+  key TEXT NOT NULL,
+  name TEXT NOT NULL,
+  year INTEGER,
+  imdb TEXT,
+  film_id INTEGER REFERENCES films(id) ON DELETE SET NULL,
+  state TEXT NOT NULL,                     -- matched | found (via TMDB) | missing | pending (not looked up yet)
+  PRIMARY KEY (job_id, key)
+);
+CREATE INDEX IF NOT EXISTS import_titles_state ON import_titles(job_id, state);
+CREATE INDEX IF NOT EXISTS notifications_inbox ON notifications(user_id, id DESC);
+`;

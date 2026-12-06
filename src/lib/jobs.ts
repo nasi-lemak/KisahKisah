@@ -2,6 +2,7 @@ import "server-only";
 import { all, run } from "./db";
 import { runReminders } from "./reminders";
 import { runDigests } from "./digest";
+import { pruneImports } from "./importer";
 import { pruneUniques } from "./analytics";
 
 /** Everything that should happen on a schedule. Idempotent: running twice in a row is harmless. */
@@ -31,7 +32,9 @@ export async function runJobs(): Promise<Record<string, string>> {
   const sessions = run("DELETE FROM sessions WHERE expires_at < ?", now).changes;
   const tokens = run("DELETE FROM auth_tokens WHERE expires_at < ?", now).changes;
   const attempts = run("DELETE FROM auth_attempts WHERE at < ?", new Date(Date.now() - 86400_000).toISOString()).changes;
-  record("cleanup", `${sessions} expired sessions, ${tokens} expired links, ${attempts} old attempts removed`);
+  const imports = pruneImports();
+  const notes = run("DELETE FROM notifications WHERE created_at < datetime('now', '-180 days')").changes;
+  record("cleanup", `${sessions} expired sessions, ${tokens} expired links, ${attempts} old attempts, ${imports} abandoned imports, ${notes} old notifications removed`);
   return out;
 }
 
